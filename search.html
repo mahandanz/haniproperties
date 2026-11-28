@@ -785,8 +785,9 @@ function waRef(r, fallback) {
   return wa(t);
 }
 
-/* Text row (no photos), same layout as the area pages. Tap the row to open
-   details, WhatsApp and a link to the unit on its area page. */
+/* Text row, same layout as the area pages. Tap the row to open up to 3 photos
+   (loaded by /unit-pics.js only when opened), details, WhatsApp and a link
+   to the unit on its area page. */
 function renderCard(r) {
   const areaHref = AREA_MAP[areaKey(r.area)] || '/kawasan.html';
   const isRoom = r.listing_type === 'room';
@@ -820,11 +821,11 @@ function renderCard(r) {
       `<span class="card-zone">${spans(sub)}</span></span>` +
       `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>` +
     `</button>` +
-    `<div class="row-more">` +
+    `<div class="row-more"><div class="row-pics" data-pics="${escHtml(clean(r.image))}"></div>` +
       `<div class="row-specs"><span class="bits">${spans(more)}</span>${ref ? `<span class="badge-coa">${escHtml(ref)}</span>` : ''}</div>` +
       (clean(r.anchors) ? `<div class="card-anchors"><b>Near:</b> ${escHtml(r.anchors)}</div>` : '') +
       `<div class="row-actions">` +
-        `<a href="${escHtml(waRef(r, fallback))}" class="card-cta" target="_blank" rel="noopener noreferrer">💬 WhatsApp about this unit</a>` +
+        `<a href="${escHtml(waRef(r, fallback))}" class="card-cta" target="_blank" rel="noopener noreferrer">💬 WhatsApp for more pictures/info</a>` +
         `<a href="${escHtml(unitHref)}" class="card-view-area">See on ${escHtml(area || 'area')} page →</a>` +
       `</div>` +
     `</div></div>`;
@@ -834,6 +835,7 @@ function toggleRow(btn) {
   const card = btn.closest('.card');
   const open = card.classList.toggle('open');
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && window.UnitPics) UnitPics.fill(card);
 }
 
 function renderResults() {
@@ -966,6 +968,7 @@ async function init() {
 
 init();
 </script>
+<script src="/unit-pics.js?v=20261129"></script>
 <script src="/search.js"></script>
 
 

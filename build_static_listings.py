@@ -193,6 +193,16 @@ def _spans(items) -> str:
     return "".join(f"<span>{esc(x)}</span>" for x in items if x)
 
 
+def pics_div(r: dict) -> str:
+    """Empty photo strip for a unit row. /unit-pics.js fills it (max 3 photos,
+    placeholder if none) only when the row is tapped open, so the list itself
+    downloads no images."""
+    return f'<div class="row-pics" data-pics="{html.escape(_clean(r.get("image")), quote=True)}"></div>'
+
+
+WA_ROW_TEXT = "\U0001F4AC WhatsApp for more pictures/info"
+
+
 def wa_with_ref(r: dict, fallback: str) -> str:
     """WhatsApp link whose message carries the full ref (code_postnumber),
     so Hani knows the exact unit. Replaces a 'Ref: XXX' already in wa_text."""
@@ -229,12 +239,12 @@ def unit_row(r: dict, rent: bool) -> str:
         f'<span class="card-zone">{_spans(sub)}</span></span>'
         f'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
         f'</button>'
-        f'<div class="row-more">'
+        f'<div class="row-more">{pics_div(r)}'
         f'<div class="row-specs"><span class="bits">{_spans(more)}</span>'
         + (f'<span class="badge-coa">{esc(ref)}</span>' if ref else "")
         + f'</div>{anchors}'
         f'<a href="{html.escape(wa_with_ref(r, fallback), quote=True)}" class="card-cta" target="_blank" '
-        f'rel="noopener noreferrer">\U0001F4AC WhatsApp for pictures/more info</a>'
+        f'rel="noopener noreferrer">{WA_ROW_TEXT}</a>'
         f'</div></div>'
     )
 
@@ -459,6 +469,19 @@ JS_SUMMARY_NEW = "if (summaryEl && totalListings && !summaryEl.textContent.trim(
 # (BM pages use the same lightbox version -- see bm_page_text.)
 LIGHTBOX_VER = "20261118"
 AREA_PAGER_VER = "20261115b"
+UNIT_PICS_VER = "20261129"
+UNIT_PICS_TAG = f'<script src="/unit-pics.js?v={UNIT_PICS_VER}"></script>'
+
+
+def add_unit_pics(text: str) -> str:
+    """Template housekeeping: load /unit-pics.js (photos in opened rows),
+    just before /search.js. Safe to re-run; refreshes the version tag."""
+    if re.search(r'<script src="/unit-pics\.js', text):
+        return re.sub(r'<script src="/unit-pics\.js(\?v=\w+)?"></script>', UNIT_PICS_TAG, text)
+    for tag in ('<script src="/search.js"></script>', '<script src="/search.js?v=20261103"></script>'):
+        if tag in text:
+            return text.replace(tag, UNIT_PICS_TAG + "\n" + tag, 1)
+    return text.replace("</body>", UNIT_PICS_TAG + "\n</body>", 1)
 
 
 # Area pages' client-side coaBadge(): same data-ref as the static cards, so the
@@ -580,10 +603,11 @@ ROWS_CSS = """/*ROWS_CSS_START*/
     /*ROWS_CSS_END*/"""
 
 ROWS_JS = r"""/*ROWS_JS_START*/
-/* Unit rows (text only, no photos). Tap a row to open details + WhatsApp.
+/* Unit rows (text only). Tap a row to open details, up to 3 photos
+   (loaded by /unit-pics.js only when opened) + WhatsApp.
    Written by build_static_listings.py (ROWS_JS); unit_row() there writes the
    same markup for the static copy -- edit both there. */
-const ROW_TXT = { bed: 'bed', bath: 'bath', moveIn: 'Move-in: ', est: 'Est. RM ', inst: '/mo instalment', near: 'Near:', mo: '/mo', wa: '💬 WhatsApp for pictures/more info' };
+const ROW_TXT = { bed: 'bed', bath: 'bath', moveIn: 'Move-in: ', est: 'Est. RM ', inst: '/mo instalment', near: 'Near:', mo: '/mo', wa: '💬 WhatsApp for more pictures/info' };
 function clean(v) { v = String(v || '').trim(); return (v && v !== '-') ? v : ''; }
 function coaRef(r) {
   if (!r.code) return '';
@@ -618,7 +642,7 @@ function unitRow(r, rent) {
       `<span class="card-zone">${spans(sub)}</span></span>` +
       `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>` +
     `</button>` +
-    `<div class="row-more">` +
+    `<div class="row-more"><div class="row-pics" data-pics="${escHtml(clean(r.image))}"></div>` +
       `<div class="row-specs"><span class="bits">${spans(more)}</span>${ref ? `<span class="badge-coa">${escHtml(ref)}</span>` : ''}</div>` +
       (clean(r.anchors) ? `<div class="card-anchors"><b>${ROW_TXT.near}</b> ${escHtml(r.anchors)}</div>` : '') +
       `<a href="${escHtml(waRef(r, fallback))}" class="card-cta" target="_blank" rel="noopener noreferrer">${ROW_TXT.wa}</a>` +
@@ -631,6 +655,7 @@ function toggleRow(btn) {
   const card = btn.closest('.card');
   const open = card.classList.toggle('open');
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && window.UnitPics) UnitPics.fill(card);
 }
 
 /* Search & filter popup: the page's own filter bar sits inside #filter-sheet,
@@ -837,10 +862,15 @@ def apply_row_layout(text: str, name: str = "") -> str:
         grid = f'<div class="listing-grid" id="{gid}">'
         if grid in text and ROWS_HINT + "\n    " + grid not in text:
             text = text.replace(grid, ROWS_HINT + "\n    " + grid, 1)
+    text = add_unit_pics(text)
     if "el.classList.add('open');" not in text:
         text = text.replace("      el.scrollIntoView({ behavior: 'smooth', block: 'center' });",
                             "      el.classList.add('open');\n"
                             "      el.scrollIntoView({ behavior: 'smooth', block: 'center' });", 1)
+    if "UnitPics.fill(el)" not in text:
+        text = text.replace("      el.classList.add('open');\n",
+                            "      el.classList.add('open');\n"
+                            "      if (window.UnitPics) UnitPics.fill(el);\n", 1)
     return text
 
 
@@ -1766,10 +1796,10 @@ BM_UI = [
     ('alt="Room Rentals"', 'alt="Bilik sewa"'),
     ('alt="Subsales"', 'alt="Rumah dijual"'),
     # unit rows (ROW_TXT is the JS wording; swap it before the plain-text swaps)
-    ("const ROW_TXT = { bed: 'bed', bath: 'bath', moveIn: 'Move-in: ', est: 'Est. RM ', inst: '/mo instalment', near: 'Near:', mo: '/mo', wa: '💬 WhatsApp for pictures/more info' };",
-     "const ROW_TXT = { bed: 'bilik', bath: 'bilik air', moveIn: 'Masuk: ', est: 'Anggaran RM ', inst: '/bulan ansuran', near: 'Berhampiran:', mo: '/bulan', wa: '💬 WhatsApp untuk gambar & info' };"),
+    ("const ROW_TXT = { bed: 'bed', bath: 'bath', moveIn: 'Move-in: ', est: 'Est. RM ', inst: '/mo instalment', near: 'Near:', mo: '/mo', wa: '💬 WhatsApp for more pictures/info' };",
+     "const ROW_TXT = { bed: 'bilik', bath: 'bilik air', moveIn: 'Masuk: ', est: 'Anggaran RM ', inst: '/bulan ansuran', near: 'Berhampiran:', mo: '/bulan', wa: '💬 WhatsApp untuk lebih gambar & info' };"),
     ('Tap a unit for details and WhatsApp.', 'Tekan unit untuk maklumat dan WhatsApp.'),
-    ('💬 WhatsApp for pictures/more info', '💬 WhatsApp untuk gambar & info'),
+    ('💬 WhatsApp for more pictures/info', '💬 WhatsApp untuk lebih gambar & info'),
     ('Search &amp; filter units', 'Cari &amp; tapis unit'),
     ('aria-label="Close">✕</button>', 'aria-label="Tutup">✕</button>'),
     ('<span class="fs-done-label">Show</span>', '<span class="fs-done-label">Tunjuk</span>'),
@@ -2171,12 +2201,12 @@ def lc_card(r: dict) -> str:
         f'<span class="card-zone">{_spans(sub)}</span></span>'
         f'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
         f'</button>'
-        f'<div class="row-more">'
+        f'<div class="row-more">{pics_div(r)}'
         f'<div class="row-specs"><span class="bits">{_spans(more)}</span>'
         + (f'<span class="badge-coa">{esc(ref)}</span>' if ref else "")
         + f'</div>{anchors}'
         f'<a href="{html.escape(wa_with_ref(r, fallback), quote=True)}" class="card-cta" target="_blank" '
-        f'rel="noopener noreferrer">\U0001F4AC WhatsApp for pictures/more info</a>'
+        f'rel="noopener noreferrer">{WA_ROW_TEXT}</a>'
         f'</div></div>'
     )
 
@@ -2203,6 +2233,7 @@ function toggleRow(btn) {
   const card = btn.closest('.card');
   const open = card.classList.toggle('open');
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && window.UnitPics) UnitPics.fill(card);
 }
 /*ROWS_TOGGLE_END*/</script>"""
 _LC_OLD_CSS = re.compile(
@@ -2232,6 +2263,7 @@ def apply_lc_row_layout(text: str, name: str, grid_ids) -> str:
     else:
         text = text.replace('<script src="/search.js"></script>',
                             ROWS_TOGGLE_JS + '\n<script src="/search.js"></script>', 1)
+    text = add_unit_pics(text)
     text = text.replace("No registration needed — tap any photo, then WhatsApp.",
                         "No registration needed — tap any unit, then WhatsApp.")
     for gid in grid_ids:
