@@ -469,7 +469,7 @@ JS_SUMMARY_NEW = "if (summaryEl && totalListings && !summaryEl.textContent.trim(
 # (BM pages use the same lightbox version -- see bm_page_text.)
 LIGHTBOX_VER = "20261118"
 AREA_PAGER_VER = "20261115b"
-UNIT_PICS_VER = "20261129"
+UNIT_PICS_VER = "20261129b"
 UNIT_PICS_TAG = f'<script src="/unit-pics.js?v={UNIT_PICS_VER}"></script>'
 
 

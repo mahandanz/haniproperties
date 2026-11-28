@@ -1,6 +1,6 @@
 /* ============================================================
    Hani Properties — unit photos in the tap-to-open rows
-   unit-pics.js  |  v1.0 (29 Nov 2026)
+   unit-pics.js  |  v1.1 (29 Nov 2026) - finds pic2/pic3 in the folder
 
    Used by the area pages (EN + BM), commercial.html, land.html
    and search.html. Each unit row carries the CSV "image" value in
@@ -117,6 +117,31 @@
     box.querySelectorAll('.row-pic').forEach(b => {
       b.onclick = () => open(pics, +b.dataset.i);
     });
+    if (pics[0] !== PLACEHOLDER) more(box, pics, alt);
+  }
+
+  /* The CSV usually lists only pic1.jpg, but the folder may also hold
+     pic2.jpg, pic3.jpg... (same idea as the old lightbox.js). Try the next
+     numbers one by one and add each photo that exists, up to MAX. */
+  function more(box, pics, alt) {
+    const m = pics[pics.length - 1].match(/^(.*?)(\d+)(\.[a-z0-9]+)$/i);
+    if (!m || pics.length >= MAX) return;
+    const n = parseInt(m[2], 10) + 1;
+    const num = m[2].length > 1 && m[2][0] === '0' ? String(n).padStart(m[2].length, '0') : String(n);
+    const src = m[1] + num + m[3];
+    const probe = new Image();
+    probe.onload = () => {
+      if (!box.isConnected) return;
+      pics.push(src);
+      const i = pics.length - 1;
+      box.classList.remove('one');
+      box.insertAdjacentHTML('beforeend',
+        `<button type="button" class="row-pic" data-i="${i}" aria-label="${T.photo} ${i + 1}">` +
+        `<img src="${src.replace(/"/g, '&quot;')}" alt="${alt.replace(/"/g, '&quot;')}"></button>`);
+      box.lastElementChild.onclick = () => open(pics, i);
+      more(box, pics, alt);
+    };
+    probe.src = src;
   }
 
   css();
