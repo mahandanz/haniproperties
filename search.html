@@ -787,13 +787,15 @@ function waRef(r, fallback) {
 
 /* Text row, same layout as the area pages. Tap the row to open up to 3 photos
    (loaded by /unit-pics.js only when opened), details, WhatsApp and a link
-   to the unit on its area page. */
+   to more units in the same area. */
 function renderCard(r) {
-  const areaHref = AREA_MAP[areaKey(r.area)] || '/kawasan.html';
   const isRoom = r.listing_type === 'room';
   const rent = r.listing_type === 'rental' || isRoom;
-  const slug = toSlug(r.project_name, isRoom ? r.room_type : r.bed, getPrice(r));
-  const unitHref = `${areaHref}#${slug}`;
+  // "More units in <area>": the area page, or this page filtered
+  // to that area when the area has no page of its own
+  const mapped = AREA_MAP[areaKey(r.area)];
+  const moreHref = mapped && mapped !== '/kawasan.html' ? mapped
+    : `/search.html?area=${encodeURIComponent(r.area || '')}&tab=${rent ? 'rental' : 'subsale'}`;
 
   // where: "Seksyen 13, Shah Alam" (area left out when the zone already says it)
   const zone = clean(r.zone), area = clean(r.area);
@@ -826,7 +828,7 @@ function renderCard(r) {
       (clean(r.anchors) ? `<div class="card-anchors"><b>Near:</b> ${escHtml(r.anchors)}</div>` : '') +
       `<div class="row-actions">` +
         `<a href="${escHtml(waRef(r, fallback))}" class="card-cta" target="_blank" rel="noopener noreferrer">💬 WhatsApp for more pictures/info</a>` +
-        `<a href="${escHtml(unitHref)}" class="card-view-area">See on ${escHtml(area || 'area')} page →</a>` +
+        `<a href="${escHtml(moreHref)}" class="card-view-area">More units in ${escHtml(area || 'this area')} →</a>` +
       `</div>` +
     `</div></div>`;
 }
