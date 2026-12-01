@@ -1240,7 +1240,7 @@ function calcReady(){
   const line = (k, label, v) => `<div class="stat-line"><span class="k">${label}</span><span class="v">${v}<span class="rd-chip ${s[k]}">${LBL[s[k]]}</span></span></div>`;
   const medTxt = {own:'Own card', emp:'Employer only', none:'None'}[d.med];
   $('rdAfford').innerHTML = line('dsr', 'Debt load (DSR)', rdPct(c.dsr))
-    + line('cash', 'Balance left each month', fmt(c.bal))
+    + line('cash', 'Balance left each month', fmt(c.bal) + ' (' + rdPct(Math.max(0, c.br)) + ' of income)')
     + line('up', 'Cash needed upfront', fmt(c.up));
   $('rdSafety').innerHTML = line('em', 'Emergency fund after buying' + (c.epfBack ? ' (incl. EPF refund)' : ''), (Math.floor(c.months * 10) / 10).toFixed(1) + ' months')
     + line('med', 'Medical cover', medTxt);
