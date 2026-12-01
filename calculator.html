@@ -680,7 +680,7 @@
       </div>
 
       <div class="foot-actions">
-        <a class="btn btn-wa" href="https://wa.me/60125459182" target="_blank" rel="noopener noreferrer">Ask Hani about homes in your range</a>
+        <a class="btn btn-wa" id="rdBrowse" href="https://haniproperties.com/search.html?tab=subsale">Browse Hani's homes and start dreaming →</a>
         <button class="btn btn-ghost" onclick="window.print()">Print / Save as PDF</button>
       </div>
     </div>
@@ -1242,6 +1242,15 @@ function calcReady(){
   const stretch = rdMax(d, x => x.dsr !== 'bad' && x.cash !== 'bad' && x.up !== 'bad');
   $('rdComfy').textContent = comfy ? fmt(comfy) : '—';
   $('rdStretch').textContent = stretch ? fmt(stretch) : '—';
+
+  /* Browse button: pass the highest search.html Max Price option that fits the stretch price.
+     Must match PRICE_STEPS.subsale in search.html, which only accepts these values. */
+  const RD_STEPS = [150000,200000,300000,400000,500000,600000,800000,1000000,1500000];
+  const step = RD_STEPS.filter(v => v <= stretch).pop();
+  const stepLbl = !step ? '' : step >= 1000000 ? 'RM ' + (step / 1000000) + 'M' : 'RM ' + (step / 1000) + 'K';
+  const browse = $('rdBrowse');
+  browse.href = 'https://haniproperties.com/search.html?tab=subsale&prop=residential' + (step ? '&price=' + step : '');
+  browse.textContent = step ? `Browse homes up to ${stepLbl} and start dreaming →` : "Browse Hani's homes and start dreaming →";
 
   const steps = [];
   if(s.dsr !== 'good') steps.push([`Your loans would take ${rdPct(c.dsr)} of your income. Getting under 40% means clearing about ${fmt(d.com + c.inst - d.inc * .4)}/month of existing debt, or a cheaper home.`, s.dsr]);
