@@ -31,7 +31,7 @@ $missing = @($keep | Where-Object { -not $diskNames.Contains($_) })
 Write-Host "Folders on disk:            $($onDisk.Count)"
 Write-Host "Folders in keep list:       $($keep.Count)"
 Write-Host "Orphans (would be deleted): $($orphans.Count)"
-Write-Host "Kept but missing on disk:   $($missing.Count)  (active listings with no local photos)"
+Write-Host "Kept but missing on disk:   $($missing.Count)  (listings with no local photos)"
 
 if ($orphans.Count -gt 0) {
     Write-Host "`n--- Orphan folders ---"
