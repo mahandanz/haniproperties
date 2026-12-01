@@ -324,6 +324,8 @@
   .rd-steps li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:50%;background:var(--dot)}
   .rd-note{font-size:12.5px;color:var(--muted);line-height:1.5;padding:0 0 9px;margin-top:-4px;border-bottom:1px dashed var(--line)}
   .stat-line.has-note{border-bottom:none}
+  .rd-roi td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.rd-roi .rd-chip{margin-left:6px}
+  @media(max-width:480px){.rd-roi{font-size:12.5px}.rd-roi td,.rd-roi th{padding:7px 4px}.rd-roi .rd-chip{display:block;margin:3px 0 0;text-align:center}}
   .rd-verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:6px}
   .rd-v{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
   .rd-v small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
@@ -615,39 +617,39 @@
       <div class="row2">
         <div class="field">
           <label>Your net monthly income</label>
-          <input type="number" id="rdInc1" value="4000" min="0" step="100">
+          <input type="number" id="rdInc1" value="" placeholder="e.g. 4000" min="0" step="100">
         </div>
         <div class="field">
           <label>Partner's net income (if any)</label>
-          <input type="number" id="rdInc2" value="2500" min="0" step="100">
+          <input type="number" id="rdInc2" value="" placeholder="0 if none" min="0" step="100">
         </div>
       </div>
       <div class="bank-rates-note" style="margin:-8px 0 14px">Take-home pay after EPF, SOCSO and tax. Both incomes count, because two incomes make a home easier to carry.</div>
       <div class="field">
         <label>Monthly household living expenses</label>
-        <input type="number" id="rdExpenses" value="2800" min="0" step="100">
+        <input type="number" id="rdExpenses" value="" placeholder="e.g. 2800" min="0" step="100">
         <div class="bank-rates-note" id="rdExpNote">Food, bills, transport, family. Leave out rent if you'll stop renting after you buy.</div>
       </div>
       <div class="field">
         <label>Existing monthly loan repayments</label>
-        <input type="number" id="rdCommit" value="900" min="0" step="50">
+        <input type="number" id="rdCommit" value="" placeholder="0 if none" min="0" step="50">
         <div class="bank-rates-note">Car loan, PTPTN, personal loan, credit card minimum payments.</div>
       </div>
 
       <h2 style="margin-top:20px;">Savings</h2>
       <div class="field">
         <label>Emergency savings (RM)</label>
-        <input type="number" id="rdSavings" value="30000" min="0" step="1000">
+        <input type="number" id="rdSavings" value="" placeholder="e.g. 30000" min="0" step="1000">
         <div class="bank-rates-note">Cash, FD or ASB kept for emergencies. Not EPF. This is your safety net for instalments and bills if income stops, so it is never used for the purchase.</div>
       </div>
       <div class="field">
         <label>Cash set aside for buying (RM, optional)</label>
-        <input type="number" id="rdFund" value="10000" min="0" step="1000">
+        <input type="number" id="rdFund" value="" placeholder="0 if none" min="0" step="1000">
         <div class="bank-rates-note">Money saved specifically for the down payment and fees. This is the only cash used for the purchase.</div>
       </div>
       <div class="field">
         <label>EPF Akaun Sejahtera balance (RM, optional)</label>
-        <input type="number" id="rdEpf" value="0" min="0" step="1000">
+        <input type="number" id="rdEpf" value="" placeholder="0 if none" min="0" step="1000">
         <div class="bank-rates-note">Formerly Account 2. EPF refunds part of the down payment and costs after you sign the SPA, so it adds to your safety net afterwards, not to the cash you need on day one.</div>
       </div>
 
@@ -681,11 +683,11 @@
         <div class="row2">
           <div class="field">
             <label>Expected monthly rent</label>
-            <input type="number" id="rdRent" value="1500" min="0" step="50">
+            <input type="number" id="rdRent" value="" min="0" step="50" placeholder="e.g. 1500">
           </div>
           <div class="field">
             <label>Monthly holding costs</label>
-            <input type="number" id="rdHold" value="350" min="0" step="10">
+            <input type="number" id="rdHold" value="" placeholder="e.g. 350" min="0" step="10">
           </div>
         </div>
         <div class="bank-rates-note" style="margin:-8px 0 14px">Only 80% of the rent is counted, to allow for vacancy, repairs and agent fees. Holding costs: maintenance fee, sinking fund, quit rent and assessment, averaged per month.</div>
@@ -727,7 +729,7 @@
         <span>First-time home buyer (never owned residential property)</span>
         <label class="switch"><input type="checkbox" id="rdFirst" checked><span class="slider"></span></label>
       </div>
-      <div class="bank-rates-note">Sample figures are filled in, replace them with yours. Everything is calculated in your browser. Nothing is saved or sent anywhere.</div>
+      <div class="bank-rates-note">Everything is calculated in your browser. Nothing is saved or sent anywhere.</div>
     </div>
 
     <!-- RESULTS -->
@@ -1358,7 +1360,11 @@ function calcReady(){
   const NAMES = {1:'Not yet', 2:'Almost there', 3:'Ready'};
   if(!d.inc){
     $('rdTier').className = 'amt'; $('rdTier').textContent = 'Fill in your details';
-    $('rdSum').textContent = 'Enter your household income to see your result.';
+    $('rdSum').textContent = 'Enter your household income, spending and savings to see your result.';
+    $('rdLadder').innerHTML = [3,2,1].map(t => `<span class="t${t}">${NAMES[t]}</span>`).join('');
+    ['rdVerdicts','rdAfford','rdInvCompare','rdReturn','rdSafety','rdCashflow','rdExplain','rdUpfront','rdSteps'].forEach(id => $(id).innerHTML = '');
+    $('rdComfy').textContent = '—'; $('rdStretch').textContent = '—';
+    $('rdStepsWrap').style.display = 'none'; $('rdBrowse').style.display = 'none';
     return;
   }
 
@@ -1432,26 +1438,36 @@ function calcReady(){
 
   // Investment: with rent vs no tenant, side by side
   $('rdInvCompare').innerHTML = !inv ? '' :
-    `<div class="rd-compare">
-      <div><small>With tenant (80% of rent)</small><b class="${c.balRent < 0 ? 'neg' : ''}">${c.balRent < 0 ? '− ' : '+'}${fmt(Math.abs(c.balRent))}/mo</b><span>Safety net lasts ${c.runwayRent >= 99 ? 'indefinitely' : rdMonths(c.runwayRent) + ' months'}</span></div>
-      <div class="main"><small>No tenant (used for your result)</small><b class="${c.bal < 0 ? 'neg' : ''}">${c.bal < 0 ? '− ' : '+'}${fmt(Math.abs(c.bal))}/mo</b><span>Safety net lasts ${rdMonths(c.runway)} months</span></div>
+    `<p class="rd-explain" style="margin:12px 0 6px"><b>Money your household has left each month</b>, after living costs, all loans and the property's costs:</p>
+    <div class="rd-compare">
+      ${d.rent ? `<div><small>With a tenant</small><b class="${c.balRent < 0 ? 'neg' : ''}">${c.balRent < 0 ? '− ' : '+'}${fmt(Math.abs(c.balRent))}/mo</b><span>Counts 80% of the rent (${fmt(c.rentC)}) as income.</span></div>`
+        : `<div><small>With a tenant</small><b style="font-size:14px;color:var(--muted)">Enter expected rent</b><span>Add the monthly rent for your unit to see this.</span></div>`}
+      <div class="main"><small>Without a tenant (used for your result)</small><b class="${c.bal < 0 ? 'neg' : ''}">${c.bal < 0 ? '− ' : '+'}${fmt(Math.abs(c.bal))}/mo</b><span>${c.bal < 0 ? `Your savings of ${fmt(c.buffer)} would cover the ${fmt(-c.bal)} monthly gap for <b>${rdMonths(c.vacancyMonths)} months</b>.`
+        : `Your income covers it. On savings alone (${fmt(c.buffer)}), you could pay the instalment and holding costs for <b>${rdMonths(c.buffer / Math.max(1, c.inst + c.hold))} months</b>.`}</span></div>
     </div>`;
 
   // Return on investment section
   const sl = (label, v, note) => `<div class="stat-line${note ? ' has-note' : ''}"><span class="k">${label}</span><span class="v">${v}</span></div>` + (note ? `<div class="rd-note">${note}</div>` : '');
+  // Return on investment: with a tenant vs holding it empty
+  const sgn = v => (v < 0 ? '− ' : '+') + fmt(Math.abs(v));
+  const emptyCost = c.inst0 + c.hold;
+  const chip = k => `<span class="rd-chip ${s[k]}">${RD_LBL[s[k]]}</span>`;
   $('rdReturn').innerHTML = !inv ? '' : !c.hasRoi
     ? `<div class="breakdown-title">Return on investment</div><p class="rd-explain">Enter the property price and expected rent to see the yield and monthly cash flow.</p>`
-    : `<div class="breakdown-title">Return on investment</div>`
-      + line('cf', 'Monthly cash flow from the property', (c.cfProp < 0 ? '− ' : '+') + fmt(Math.abs(c.cfProp)),
-          `80% of rent (${fmt(c.rentC)}) − instalment at today's ${d.rate.toFixed(2)}% (${fmt(c.inst0)}) − holding costs (${fmt(c.hold)}). `
-          + (c.cfProp >= 0 ? 'The property pays for itself.' : `You'd top up ${fmt(-c.cfProp)} a month from your income.`))
-      + line('yld', 'Net rental yield', (c.net * 100).toFixed(1) + '%',
-          `Yearly rent after the 20% allowance and holding costs, as a share of the price. Gross yield: ${(c.gross * 100).toFixed(1)}%. Aim: 4% or more.`)
-      + sl('Cash-on-cash return', c.coc === null ? '—' : (c.coc * 100).toFixed(1) + '% a year',
-          c.coc === null ? 'Not shown for a 100% loan: you put in only the fees upfront, so the percentage would be misleading.' : `Yearly property cash flow divided by the ${fmt(c.up)} cash you put in upfront. Price growth is not included.`)
-      + sl('If the unit sits empty', !c.noTenantGap ? 'Covered by your income' : rdMonths(c.vacancyMonths) + ' months',
-          !c.noTenantGap ? 'Your household income alone can carry the instalment and holding costs, so a vacancy won\'t eat into savings.'
-                         : `Without a tenant you'd be ${fmt(c.noTenantGap)} short each month. Your savings would cover that for ${rdMonths(c.vacancyMonths)} months.`);
+    : `<div class="breakdown-title">Return on investment</div>
+      <table class="rd-roi">
+        <thead><tr><th></th><th style="text-align:right">With a tenant</th><th style="text-align:right">Without a tenant</th></tr></thead>
+        <tbody>
+          <tr><td>Monthly cash flow from the property</td><td class="n">${sgn(c.cfProp)}${chip('cf')}</td><td class="n">${sgn(-emptyCost)}</td></tr>
+          <tr><td>Per year</td><td class="n">${sgn(c.cfProp * 12)}</td><td class="n">${sgn(-emptyCost * 12)}</td></tr>
+          <tr><td>Net rental yield</td><td class="n">${(c.net * 100).toFixed(1)}%${chip('yld')}</td><td class="n">0%</td></tr>
+          <tr><td>Cash-on-cash return</td><td class="n">${c.coc === null ? '—' : (c.coc * 100).toFixed(1) + '%'}</td><td class="n">—</td></tr>
+        </tbody>
+      </table>
+      <p class="rd-explain"><b>With a tenant:</b> 80% of rent (${fmt(c.rentC)}) − instalment at today's ${d.rate.toFixed(2)}% (${fmt(c.inst0)}) − holding costs (${fmt(c.hold)}). ${c.cfProp >= 0 ? 'The property pays for itself.' : `You'd top up ${fmt(-c.cfProp)} a month.`}<br>
+      <b>Without a tenant:</b> there's no return, only the cost of holding it empty: instalment + holding costs = ${fmt(emptyCost)} a month.<br>
+      <b>Net yield:</b> yearly rent after the 20% allowance and holding costs ÷ price. Gross yield: ${(c.gross * 100).toFixed(1)}%. Aim: 4% or more.<br>
+      <b>Cash-on-cash:</b> yearly cash flow ÷ cash put in upfront${c.coc === null ? '. Not shown for a 100% loan, since only the fees go in upfront' : ` (${fmt(c.up)})`}. Price growth is not included.</p>`;
 
   const medName = {own:'Own card', emp:'Employer only', none:'None'};
   const medTxt = d.inc2 > 0 ? `You: ${medName[d.med1]} · Partner: ${medName[d.med2]}` : medName[d.med1];
@@ -1479,7 +1495,7 @@ function calcReady(){
     + (inv ? cf('Holding costs', -c.hold, '#9AA3B2') : '')
     + `<tr class="total"><td>${c.bal < 0 ? 'Shortfall each month' : 'Balance left each month'}</td><td class="n">${c.bal < 0 ? '− ' : ''}${fmt(Math.abs(c.bal))}</td><td class="pc">${P(c.bal)}%</td></tr>`
     + `<tr class="bar"><td colspan="3" style="border-bottom:none"><div class="b"><i style="width:${Math.min(100, P(c.bal))}%;background:${RD_COL[s.cash]}"></i></div></td></tr>`
-    + (inv ? `<tr><td>+ Rent counted (80% of ${fmt(d.rent)})</td><td class="n">${fmt(c.rentC)}</td><td class="pc">${P(c.rentC)}%</td></tr>`
+    + (inv && d.rent ? `<tr><td>+ Rent counted (80% of ${fmt(d.rent)})</td><td class="n">${fmt(c.rentC)}</td><td class="pc">${P(c.rentC)}%</td></tr>`
            + `<tr><td><b>Balance with a tenant</b></td><td class="n"><b>${c.balRent < 0 ? '− ' : ''}${fmt(Math.abs(c.balRent))}</b></td><td class="pc">${P(c.balRent)}%</td></tr>` : '');
   $('rdExplain').innerHTML = `<b>Rate buffer:</b> the instalment is tested at ${d.rate.toFixed(2)}% + ${d.stress.toFixed(2)}% = ${(d.rate + d.stress).toFixed(2)}%. At today's rate it would be ${fmt(c.inst0)}/month.<br>`
     + `<b>Balance</b> is what's left for savings and surprises. A healthy target is 20% of income or more.<br>`
