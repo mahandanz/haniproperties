@@ -322,6 +322,8 @@
   .rd-steps li{position:relative;padding:9px 0 9px 18px;border-bottom:1px dashed var(--line);font-size:13.5px}
   .rd-steps li:last-child{border-bottom:none}
   .rd-steps li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:50%;background:var(--dot)}
+  .rd-note{font-size:12.5px;color:var(--muted);line-height:1.5;padding:0 0 9px;margin-top:-4px;border-bottom:1px dashed var(--line)}
+  .stat-line.has-note{border-bottom:none}
   .rd-verdicts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
   .rd-v{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
   .rd-v small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
@@ -1315,6 +1317,11 @@ function rdCalc(price, d){
     dpShort, feesFromFund, feesShort, fundLeft, epfBack, hold, rentC, outgo, bal, br, balRent, dsr,
     buffer, meds, target, runway, runwayRent, couple, oneInc, oneShort, oneRunway, s, afford, resil};
 }
+function allOwnNote(meds){
+  return meds.every(m => m === 'own') ? 'Everyone earning has their own medical card, so a hospital bill won\'t drain your savings.'
+    : meds.includes('none') ? 'Someone earning has no medical cover. A hospital bill would come out of your savings, so your savings target goes up to 9 months.'
+    : 'Employer cover ends with the job. Without your own card, your savings target goes up to 9 months.';
+}
 function rdMax(d, ok){
   let lo = 0, hi = 5e6;
   for(let i = 0; i < 40; i++){ const m = (lo + hi) / 2; ok(rdCalc(m, d).s) ? lo = m : hi = m; }
@@ -1391,7 +1398,7 @@ function calcReady(){
     `<div class="rd-v ${AFF_CLS[c.afford]}"><small>If nothing goes wrong</small><b>${AFF_TXT[c.afford]}</b></div>` +
     `<div class="rd-v ${RES_CLS[c.resil]}"><small>If something goes wrong</small><b>${RES_TXT[c.resil]}</b></div>`;
 
-  const line = (k, label, v) => `<div class="stat-line"><span class="k">${label}</span><span class="v">${v}<span class="rd-chip ${s[k]}">${RD_LBL[s[k]]}</span></span></div>`;
+  const line = (k, label, v, note) => `<div class="stat-line${note ? ' has-note' : ''}"><span class="k">${label}</span><span class="v">${v}<span class="rd-chip ${s[k]}">${RD_LBL[s[k]]}</span></span></div>` + (note ? `<div class="rd-note">${note}</div>` : '');
   $('rdAfford').innerHTML = line('dsr', 'Loan repayments vs income', rdPct(c.dsr))
     + line('cash', inv ? 'Balance left each month (no tenant)' : 'Balance left each month', fmt(c.bal) + ' (' + rdPct(Math.max(0, c.br)) + ' of income)')
     + line('up', 'Cash needed upfront', fmt(c.up));
@@ -1405,9 +1412,17 @@ function calcReady(){
 
   const medName = {own:'Own card', emp:'Employer only', none:'None'};
   const medTxt = d.inc2 > 0 ? `You: ${medName[d.med1]} · Partner: ${medName[d.med2]}` : medName[d.med1];
-  $('rdSafety').innerHTML = line('med', 'Medical cover', medTxt)
-    + line('em', `Safety net (target ${c.target} months)`, rdMonths(c.runway) + ' months')
-    + (c.couple ? line('one', 'If the higher income stops', !c.oneShort ? 'Still covered' : `Short ${fmt(c.oneShort)}/mo, lasts ${rdMonths(c.oneRunway)} months`) : '');
+  const bufTxt = `Your savings of ${fmt(c.buffer)}${c.fundLeft || c.epfBack ? ' (incl. ' + [c.fundLeft ? 'leftover buying fund' : '', c.epfBack ? 'EPF refund' : ''].filter(Boolean).join(' and ') + ')' : ''}`;
+  const hiIsYou = d.inc1 >= d.inc2;
+  const stopWho = hiIsYou ? 'your income' : "your partner's income";
+  const keepWho = hiIsYou ? "your partner's" : 'your';
+  $('rdSafety').innerHTML = line('med', 'Medical cover', medTxt,
+      allOwnNote(c.meds) )
+    + line('em', 'If all income stops', rdMonths(c.runway) + ' months',
+      `${bufTxt} would pay all monthly outgoings of ${fmt(c.outgo)} for ${rdMonths(c.runway)} months. Aim: ${c.target} months or more.`)
+    + (c.couple ? line('one', 'If one income stops', !c.oneShort ? 'Covered' : rdMonths(c.oneRunway) + ' months',
+      !c.oneShort ? `If ${stopWho} stops, ${keepWho} ${fmt(c.oneInc)} alone still covers all monthly outgoings.`
+        : `If ${stopWho} stops, ${keepWho} ${fmt(c.oneInc)} alone leaves you ${fmt(c.oneShort)} short each month. Your savings would cover that gap for ${rdMonths(c.oneRunway)} months. Aim: 12 months or more.`) : '');
 
   // Cash flow
   const P = v => d.inc ? Math.round(Math.abs(v) / d.inc * 100) : 0;
