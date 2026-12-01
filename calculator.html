@@ -324,7 +324,7 @@
   .rd-steps li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:50%;background:var(--dot)}
   .rd-note{font-size:12.5px;color:var(--muted);line-height:1.5;padding:0 0 9px;margin-top:-4px;border-bottom:1px dashed var(--line)}
   .stat-line.has-note{border-bottom:none}
-  .rd-verdicts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+  .rd-verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:6px}
   .rd-v{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
   .rd-v small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
   .rd-v b{font-size:17px}
@@ -354,16 +354,10 @@
   <div class="nav-inner">
     <a href="https://haniproperties.com/" class="brand">Hani <span>Properties</span></a>
     <div class="nav-links">
-      <a href="/commercial.html">Commercial</a>
-      <a href="/land.html">Land</a>
-      <a href="/projects/projects.html">Projects</a>
       <a href="/calculator.html">Calculator</a>
     </div>
   </div>
   <div class="nav-mobile">
-    <a href="/commercial.html">Commercial</a>
-    <a href="/land.html">Land</a>
-    <a href="/projects/projects.html">Projects</a>
     <a href="/calculator.html">Calculator</a>
   </div>
 </nav>
@@ -748,11 +742,12 @@
 
       <div class="rd-verdicts" id="rdVerdicts"></div>
 
-      <div class="breakdown-title">If nothing goes wrong: affordability</div>
+      <div class="breakdown-title" id="rdAffTitle">If nothing goes wrong: affordability</div>
       <div id="rdAfford"></div>
       <div id="rdInvCompare"></div>
+      <div id="rdReturn"></div>
 
-      <div class="breakdown-title">If something goes wrong: safety net</div>
+      <div class="breakdown-title" id="rdSafeTitle">If something goes wrong: safety net</div>
       <div id="rdSafety"></div>
 
       <div class="breakdown-title" id="rdCfTitle">Monthly cash flow after buying</div>
@@ -784,7 +779,7 @@
     </div>
   </div>
 
-  <div class="disclaimer">This is an honest self health check for discussion purposes only, not bank approval or financial advice. It answers one question: can your household comfortably carry this home? Affordability thresholds are common rules of thumb: loan repayments under 40% of household income healthy and 40–60% tight; keeping 20% or more of income after all payments healthy and 10–20% tight. The instalment is tested at your rate plus the rate rise buffer. The safety net target is 6 months of all monthly outgoings with a personal medical card for every earner, or 9 months without, since savings then have to absorb health costs too. For couples, "if one income stops" assumes the higher income stops; savings that last 12 months or more on one income count as healthy. Investment mode counts 80% of the expected rent, adds your holding costs, and bases its verdict on the no-tenant figures, so rent is a bonus rather than what makes it affordable. Auto loan amount: to live in, 100% for homes up to RM500,000 and 90% above; investment, 90%, or 70% from the 3rd housing loan. Actual margin depends on the bank. Upfront costs use the same stamp duty, first-time buyer exemption (to live in only) and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. Emergency savings are never used for the purchase; only the cash set aside for buying is. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower, usually paid after the SPA is signed. Loan legal fees, MRTA/MLTA (usually financed into the loan) and bank processing fees are not included.</div>
+  <div class="disclaimer">This is an honest self health check for discussion purposes only, not bank approval or financial advice. It answers one question: can your household comfortably carry this home? Affordability thresholds are common rules of thumb: loan repayments under 40% of household income healthy and 40–60% tight; keeping 20% or more of income after all payments healthy and 10–20% tight. The instalment is tested at your rate plus the rate rise buffer. The safety net target is 6 months of all monthly outgoings with a personal medical card for every earner, or 9 months without, since savings then have to absorb health costs too. For couples, "if one income stops" assumes the higher income stops; savings that last 12 months or more on one income count as healthy. Investment mode counts 80% of the expected rent, adds your holding costs, and bases its verdict on the no-tenant figures, so rent is a bonus rather than what makes it affordable. Return on investment uses today's rate and 80% of rent: monthly cash flow at or above RM0 is healthy and a top-up up to 15% of the rent is tight; net yield of 4% or more is healthy and 3–4% tight. A weak return keeps an investment result at Almost there. Price growth is not projected. Auto loan amount: 100% for homes up to RM500,000 and 90% above, whether you live in it or rent it out, or 70% from the 3rd housing loan. Actual margin depends on the bank. Upfront costs use the same stamp duty, first-time buyer exemption (where selected) and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. Emergency savings are never used for the purchase; only the cash set aside for buying is. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower, usually paid after the SPA is signed. Loan legal fees, MRTA/MLTA (usually financed into the loan) and bank processing fees are not included.</div>
   </div>
   <!-- ============ /READY TO BUY TAB ============ -->
 
@@ -1253,7 +1248,8 @@ const RD_LBL = {good:'Healthy', warn:'Tight', bad:'Weak'};
 const RD_COL = {good:'var(--good)', warn:'#D9A520', bad:'var(--bad)'};
 
 function rdAutoMargin(price, d){
-  if(d.mode === 'inv') return d.loanNo === '3' ? 70 : 90;
+  // Banks set the margin by how many housing loans you have, not by why you buy.
+  if(d.mode === 'inv' && d.loanNo === '3') return 70;
   return price <= 500000 ? 100 : 90;
 }
 function rdPmt(loan, rate, years){
@@ -1268,7 +1264,7 @@ function rdCalc(price, d){
   const loan = price * margin / 100, down = price - loan;
   const inst = rdPmt(loan, d.rate + d.stress, d.tenure);   // stress-tested
   const inst0 = rdPmt(loan, d.rate, d.tenure);             // at today's rate
-  const firstOK = d.mode === 'own' && d.first;
+  const firstOK = d.first;
   let mot = motStampDuty(price, false), loanDuty = loan * 0.005, ex = '';
   if(firstOK && price <= 500000){ mot = 0; loanDuty = 0; ex = 'exempt'; }
   else if(firstOK && price <= 1000000){ mot -= motStampDuty(500000, false); ex = 'partial'; }
@@ -1310,10 +1306,23 @@ function rdCalc(price, d){
     em: runway >= target ? 'good' : runway >= 3 ? 'warn' : 'bad',
     one: !couple ? null : !oneShort || oneRunway >= 12 ? 'good' : oneRunway >= 6 ? 'warn' : 'bad'
   };
+  // Return on investment (expected case: today's rate, 80% of rent)
+  const hasRoi = d.mode === 'inv' && d.price > 0 && d.rent > 0;   // needs a real unit, not the range
+  const cfProp = rentC - inst0 - hold;
+  const gross = hasRoi ? d.rent * 12 / price : 0;
+  const net = hasRoi ? (rentC - hold) * 12 / price : 0;
+  const coc = hasRoi && down > 0 ? cfProp * 12 / up : null;
+  const noTenantGap = Math.max(0, -bal);              // household top-up per month with no tenant
+  const vacancyMonths = noTenantGap ? buffer / noTenantGap : 99;
+  if(hasRoi){
+    s.cf = cfProp >= 0 ? 'good' : cfProp >= -0.15 * d.rent ? 'warn' : 'bad';
+    s.yld = net >= .04 ? 'good' : net >= .03 ? 'warn' : 'bad';
+  }
+  const ret = !hasRoi ? null : (s.cf === 'bad' || s.yld === 'bad') ? 'weak' : (s.cf === 'warn' || s.yld === 'warn') ? 'fair' : 'strong';
   const affK = ['dsr','cash','up'], resK = ['med','em','one'].filter(k => s[k]);
   const afford = affK.some(k => s[k] === 'bad') ? 'cant' : affK.some(k => s[k] === 'warn') ? 'tight' : 'can';
   const resil = resK.some(k => s[k] === 'bad') ? 'weak' : resK.some(k => s[k] === 'warn') ? 'moderate' : 'strong';
-  return {price, margin, loan, down, inst, inst0, mot, loanDuty, legal, misc, fees, up, ex,
+  return {hasRoi, cfProp, gross, net, coc, ret, noTenantGap, vacancyMonths, price, margin, loan, down, inst, inst0, mot, loanDuty, legal, misc, fees, up, ex,
     dpShort, feesFromFund, feesShort, fundLeft, epfBack, hold, rentC, outgo, bal, br, balRent, dsr,
     buffer, meds, target, runway, runwayRent, couple, oneInc, oneShort, oneRunway, s, afford, resil};
 }
@@ -1338,13 +1347,12 @@ function calcReady(){
 
   // Mode-dependent form bits
   $('rdInvFields').style.display = inv ? '' : 'none';
-  $('rdFirstRow').style.display = inv ? 'none' : '';
   $('rdMed2Field').style.display = d.inc2 > 0 ? '' : 'none';
   $('rdExpNote').textContent = inv
     ? 'Food, bills, transport, family, and your current rent if you rent where you live.'
     : "Food, bills, transport, family. Leave out rent if you'll stop renting after you buy.";
   $('rdMarginNote').textContent = inv
-    ? 'Auto: 90% for an investment property, or 70% from your 3rd housing loan. Pick a fixed % if your bank offers something different.'
+    ? 'Auto: same as buying to live in (100% up to RM500,000, 90% above), or 70% from your 3rd housing loan. Pick a fixed % if your bank offers something different.'
     : 'Auto: homes up to RM500,000 usually get a 100% loan (no down payment), above that 90%. You still pay the fees. Pick a fixed % if your bank offers something different.';
 
   const NAMES = {1:'Not yet', 2:'Almost there', 3:'Ready'};
@@ -1365,7 +1373,13 @@ function calcReady(){
     $('rdLadder').innerHTML = [3,2,1].map(t => `<span class="t${t} ${t === 1 ? 'on' : ''}">${NAMES[t]}</span>`).join('');
     $('rdTier').className = 'amt t1'; $('rdTier').textContent = 'Not yet';
     $('rdHeroLabel').textContent = 'Your result';
-    $('rdSum').textContent = 'Your current numbers don\'t comfortably fit a home yet. Reducing monthly commitments or building a buying fund will open up a price range.';
+    // Say what is actually holding them back: the buying fund or the monthly numbers
+    const noCash = rdMax(Object.assign({}, d, {fund: 1e9}), x => x.dsr === 'good' && x.cash === 'good');
+    const cashLimit = noCash >= 100000;
+    const need = cashLimit ? rdCalc(noCash, Object.assign({}, d, {fund: 0})).up : 0;
+    $('rdSum').textContent = cashLimit
+      ? `Your monthly numbers could carry a home of about ${fmt(noCash)}${inv ? ' even without a tenant' : ''}, but you'd need about ${fmt(need)} set aside for the down payment and fees. Your buying fund has ${fmt(d.fund)}.`
+      : 'Your monthly numbers don\'t comfortably fit a home yet. Reducing monthly commitments or living costs will open up a price range.';
     ['rdVerdicts','rdAfford','rdInvCompare','rdSafety','rdCashflow','rdExplain','rdUpfront','rdSteps'].forEach(id => $(id).innerHTML = '');
     $('rdStepsWrap').style.display = 'none'; $('rdBrowse').style.display = 'none';
     return;
@@ -1378,25 +1392,38 @@ function calcReady(){
   if(c.afford === 'cant') tier = 1;
   else if(c.afford === 'can') tier = c.resil === 'strong' ? 3 : 2;
   else tier = c.resil === 'weak' ? 1 : 2;
+  if(inv && c.ret === 'weak' && tier === 3) tier = 2;
   const AFF_TXT = {can:'Can afford', tight:'Tight', cant:"Can't afford yet"};
   const RES_TXT = {strong:'Strong', moderate:'Moderate', weak:'Weak'};
   const AFF_CLS = {can:'good', tight:'warn', cant:'bad'}, RES_CLS = {strong:'good', moderate:'warn', weak:'bad'};
   let sum;
-  if(tier === 3) sum = inv ? 'You can hold this property even without a tenant, and your safety net is solid. A good time to start looking.'
+  const topUp = c.cfProp < 0 ? fmt(-c.cfProp) : '';
+  if(inv && c.afford !== 'cant' && c.ret === 'weak' && tier === 2 && c.afford === 'can' && c.resil === 'strong')
+    sum = `You can hold this property comfortably, but the return is weak: even with a tenant you'd top up about ${topUp} a month. Worth comparing other units.`;
+  else if(tier === 3 && inv) sum = 'You can hold this property even without a tenant and your safety net is solid. '
+    + (!c.hasRoi ? 'Add the property price and rent to check the return.'
+      : c.ret === 'strong' ? 'The rent covers the costs too.' : `The return is fair: with a tenant you'd top up about ${topUp} a month.`);
+  else if(tier === 3) sum = inv ? 'You can hold this property even without a tenant, and your safety net is solid. A good time to start looking.'
                            : 'You can comfortably carry this home and your safety net is solid. A good time to start looking.';
   else if(c.afford === 'cant') sum = inv ? 'Without a tenant, this doesn\'t fit your numbers yet. Rent should be a bonus, not what makes it work.'
                                          : 'This doesn\'t fit your numbers yet. Build up cash or reduce commitments first.';
   else if(c.afford === 'can') sum = 'Affordable if life goes to plan, but a health shock or loss of income would put you under pressure. Strengthen your safety net first.';
-  else if(tier === 2) sum = 'Your safety net is in place, but the monthly numbers are stretched. A lower price range would be more comfortable.';
+  else if(tier === 2) sum = c.resil === 'strong' ? 'Your safety net is in place, but the monthly numbers are stretched. A lower price range would be more comfortable.'
+    : 'The monthly numbers are stretched and your safety net could be stronger. A lower price range would be more comfortable.';
   else sum = 'The monthly numbers are stretched and the safety net is thin. Not a good time to commit yet.';
 
   $('rdLadder').innerHTML = [3,2,1].map(t => `<span class="t${t} ${t === tier ? 'on' : ''}">${NAMES[t]}</span>`).join('');
   $('rdHeroLabel').textContent = usingRange ? `Your result at your comfortable price of ${fmt(price)}` : 'Your result';
   $('rdTier').className = 'amt t' + tier; $('rdTier').textContent = NAMES[tier];
   $('rdSum').textContent = sum;
+  const RET_TXT = {strong:'Strong', fair:'Fair', weak:'Weak'}, RET_CLS = {strong:'good', fair:'warn', weak:'bad'};
+  $('rdAffTitle').textContent = inv ? 'Can you hold it? (assuming no tenant)' : 'If nothing goes wrong: affordability';
+  $('rdSafeTitle').textContent = inv ? 'If something goes wrong: safety net' : 'If something goes wrong: safety net';
   $('rdVerdicts').innerHTML =
-    `<div class="rd-v ${AFF_CLS[c.afford]}"><small>If nothing goes wrong</small><b>${AFF_TXT[c.afford]}</b></div>` +
-    `<div class="rd-v ${RES_CLS[c.resil]}"><small>If something goes wrong</small><b>${RES_TXT[c.resil]}</b></div>`;
+    `<div class="rd-v ${AFF_CLS[c.afford]}"><small>${inv ? 'Can you hold it?' : 'If nothing goes wrong'}</small><b>${AFF_TXT[c.afford]}</b></div>` +
+    `<div class="rd-v ${RES_CLS[c.resil]}"><small>If something goes wrong</small><b>${RES_TXT[c.resil]}</b></div>` +
+    (inv ? (c.hasRoi ? `<div class="rd-v ${RET_CLS[c.ret]}"><small>Return on investment</small><b>${RET_TXT[c.ret]}</b></div>`
+                     : `<div class="rd-v"><small>Return on investment</small><b style="font-size:13px;color:var(--muted)">Add price &amp; rent</b></div>`) : '');
 
   const line = (k, label, v, note) => `<div class="stat-line${note ? ' has-note' : ''}"><span class="k">${label}</span><span class="v">${v}<span class="rd-chip ${s[k]}">${RD_LBL[s[k]]}</span></span></div>` + (note ? `<div class="rd-note">${note}</div>` : '');
   $('rdAfford').innerHTML = line('dsr', 'Loan repayments vs income', rdPct(c.dsr))
@@ -1409,6 +1436,22 @@ function calcReady(){
       <div><small>With tenant (80% of rent)</small><b class="${c.balRent < 0 ? 'neg' : ''}">${c.balRent < 0 ? '− ' : '+'}${fmt(Math.abs(c.balRent))}/mo</b><span>Safety net lasts ${c.runwayRent >= 99 ? 'indefinitely' : rdMonths(c.runwayRent) + ' months'}</span></div>
       <div class="main"><small>No tenant (used for your result)</small><b class="${c.bal < 0 ? 'neg' : ''}">${c.bal < 0 ? '− ' : '+'}${fmt(Math.abs(c.bal))}/mo</b><span>Safety net lasts ${rdMonths(c.runway)} months</span></div>
     </div>`;
+
+  // Return on investment section
+  const sl = (label, v, note) => `<div class="stat-line${note ? ' has-note' : ''}"><span class="k">${label}</span><span class="v">${v}</span></div>` + (note ? `<div class="rd-note">${note}</div>` : '');
+  $('rdReturn').innerHTML = !inv ? '' : !c.hasRoi
+    ? `<div class="breakdown-title">Return on investment</div><p class="rd-explain">Enter the property price and expected rent to see the yield and monthly cash flow.</p>`
+    : `<div class="breakdown-title">Return on investment</div>`
+      + line('cf', 'Monthly cash flow from the property', (c.cfProp < 0 ? '− ' : '+') + fmt(Math.abs(c.cfProp)),
+          `80% of rent (${fmt(c.rentC)}) − instalment at today's ${d.rate.toFixed(2)}% (${fmt(c.inst0)}) − holding costs (${fmt(c.hold)}). `
+          + (c.cfProp >= 0 ? 'The property pays for itself.' : `You'd top up ${fmt(-c.cfProp)} a month from your income.`))
+      + line('yld', 'Net rental yield', (c.net * 100).toFixed(1) + '%',
+          `Yearly rent after the 20% allowance and holding costs, as a share of the price. Gross yield: ${(c.gross * 100).toFixed(1)}%. Aim: 4% or more.`)
+      + sl('Cash-on-cash return', c.coc === null ? '—' : (c.coc * 100).toFixed(1) + '% a year',
+          c.coc === null ? 'Not shown for a 100% loan: you put in only the fees upfront, so the percentage would be misleading.' : `Yearly property cash flow divided by the ${fmt(c.up)} cash you put in upfront. Price growth is not included.`)
+      + sl('If the unit sits empty', !c.noTenantGap ? 'Covered by your income' : rdMonths(c.vacancyMonths) + ' months',
+          !c.noTenantGap ? 'Your household income alone can carry the instalment and holding costs, so a vacancy won\'t eat into savings.'
+                         : `Without a tenant you'd be ${fmt(c.noTenantGap)} short each month. Your savings would cover that for ${rdMonths(c.vacancyMonths)} months.`);
 
   const medName = {own:'Own card', emp:'Employer only', none:'None'};
   const medTxt = d.inc2 > 0 ? `You: ${medName[d.med1]} · Partner: ${medName[d.med2]}` : medName[d.med1];
@@ -1467,6 +1510,7 @@ function calcReady(){
   [[d.med1, 'yourself']].concat(d.inc2 > 0 ? [[d.med2, 'your partner']] : []).forEach(([m, n]) => { const t = who(m, n); if(t) steps.push([t, m === 'none' ? 'bad' : 'warn']); });
   if(s.em !== 'good') steps.push([`Your safety net would cover ${rdMonths(c.runway)} months of outgoings. Build about ${fmt(c.outgo * c.target - c.buffer)} more to reach ${c.target} months${c.target === 9 ? ' (the target is higher without personal medical cover for every earner)' : ''}.`, s.em]);
   if(c.couple && s.one !== 'good') steps.push([`On one income alone you'd be short ${fmt(c.oneShort)} a month, and your savings would last ${rdMonths(c.oneRunway)} months. A bigger safety net or lower commitments would close the gap.`, s.one]);
+  if(inv && c.hasRoi && c.ret !== 'strong') steps.push([`Even with a tenant, the property costs you ${fmt(-c.cfProp)} a month at a ${(c.net * 100).toFixed(1)}% net yield. A lower price, higher rent or smaller loan would improve the return.`, c.ret === 'weak' ? 'bad' : 'warn']);
   if(inv && c.bal < 0) steps.push([`Without a tenant you'd be short ${fmt(-c.bal)} a month. Make sure you can carry that through vacancies before buying.`, 'bad']);
   if(inv && d.ownHome === 'no') steps.push(['You don\'t own your home yet. Investing first means paying rent and an instalment at the same time, so check the numbers still work through a long vacancy.', 'warn']);
   $('rdStepsWrap').style.display = steps.length ? '' : 'none';
