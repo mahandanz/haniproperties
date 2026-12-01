@@ -617,6 +617,11 @@
         <div class="bank-rates-note">Cash, fixed deposits, ASB. Not EPF.</div>
       </div>
       <div class="field">
+        <label>EPF Akaun Sejahtera balance (RM, optional)</label>
+        <input type="number" id="rdEpf" value="0" min="0" step="1000">
+        <div class="bank-rates-note">Formerly Account 2. EPF can refund part of your down payment and costs after you sign the SPA, but you usually pay first. So it counts toward your safety net, not the cash you need on day one.</div>
+      </div>
+      <div class="field">
         <label>Medical cover</label>
         <div class="seg" id="rdMedSeg">
           <button data-v="own" class="active">Own card (or both)</button>
@@ -631,10 +636,19 @@
         <label>Property price (RM)</label>
         <input type="number" id="rdPrice" value="400000" min="0" step="10000">
       </div>
-      <div class="row3">
+      <div class="field">
+        <label>Loan amount (% of price)</label>
+        <div class="seg" id="rdMarginSeg">
+          <button data-v="auto" class="active">Auto</button>
+          <button data-v="80">80%</button>
+          <button data-v="90">90%</button>
+          <button data-v="100">100%</button>
+        </div>
+        <div class="bank-rates-note" id="rdMarginNote">Auto: homes up to RM500,000 usually get a 100% loan (no down payment), above that 90%. You still pay the fees below. Pick a fixed % if your bank offers something different.</div>
+      </div>
+      <div class="row2">
         <div class="field"><label>Rate (% p.a.)</label><input type="number" id="rdRate" value="4.2" min="0" step="0.05"></div>
         <div class="field"><label>Tenure (years)</label><input type="number" id="rdTenure" value="35" min="5" max="40" step="1"></div>
-        <div class="field"><label>Margin (%)</label><input type="number" id="rdMargin" value="90" min="0" max="100" step="5"></div>
       </div>
       <div class="toggle-row">
         <span>First-time home buyer (never owned residential property)</span>
@@ -686,7 +700,7 @@
     </div>
   </div>
 
-  <div class="disclaimer">This is a rough readiness check for discussion purposes only, not bank approval or financial advice. Healthy / Tight / Weak thresholds are common rules of thumb: DSR under 40% healthy and 40–60% tight (banks may approve up to roughly 60–70%, see the DSR tab, but a lower ratio leaves room to live); keeping 20% or more of income after all payments healthy and 10–20% tight; 6 or more months of expenses saved after buying healthy and 3–6 months tight. Upfront costs use the same stamp duty, first-time buyer exemption and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. Loan legal fees, MRTA/MLTA and bank processing fees are not included. Always confirm actual figures with your bank or lawyer.</div>
+  <div class="disclaimer">This is a rough readiness check for discussion purposes only, not bank approval or financial advice. Healthy / Tight / Weak thresholds are common rules of thumb: DSR under 40% healthy and 40–60% tight (banks may approve up to roughly 60–70%, see the DSR tab, but a lower ratio leaves room to live); keeping 20% or more of income after all payments healthy and 10–20% tight; 6 or more months of expenses saved after buying healthy and 3–6 months tight. Auto loan amount assumes a 100% loan for homes up to RM500,000 and 90% above that; actual margin depends on the bank and your profile. Upfront costs use the same stamp duty, first-time buyer exemption and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower. It is usually paid after the SPA is signed, so it is not counted as day-one cash. Loan legal fees, MRTA/MLTA and bank processing fees are not included. Always confirm actual figures with your bank or lawyer.</div>
   </div>
   <!-- ============ /READY TO BUY TAB ============ -->
 
@@ -1145,12 +1159,15 @@ document.querySelectorAll('#depDurationSeg button').forEach(btn => {
 
 /* ================= READY TO BUY CHECK ================= */
 let rdMed = 'own';
+let rdMargin = 'auto';
+const rdAutoMargin = price => price <= 500000 ? 100 : 90;
 const RD_MISC = 3000;
 const rdNum = id => Math.max(0, +$(id).value || 0);
 const rdPct = x => Math.round(x * 100) + '%';
 
 function rdCalc(price, d){
-  const loan = price * d.margin / 100, down = price - loan;
+  const margin = d.margin === 'auto' ? rdAutoMargin(price) : d.margin;
+  const loan = price * margin / 100, down = price - loan;
   const r = d.rate / 1200, n = d.tenure * 12;
   const inst = !loan || !n ? 0 : (r === 0 ? loan / n : loan * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1));
   let mot = motStampDuty(price, false), loanDuty = loan * 0.005, ex = '';
@@ -1158,9 +1175,10 @@ function rdCalc(price, d){
   else if(d.first && price <= 1000000){ mot -= motStampDuty(500000, false); ex = 'partial'; }
   const legal = price > 0 ? legalFeeSPA(price) : 0, misc = price > 0 ? RD_MISC : 0;
   const up = down + mot + loanDuty + legal + misc;
+  const epfBack = price > 0 ? Math.min(down + price * 0.1, d.epf) : 0;
   const dsr = d.inc ? (d.com + inst) / d.inc : 9;
   const bal = d.inc - d.exp - d.com - inst, br = d.inc ? bal / d.inc : -1;
-  const outgo = d.exp + d.com + inst, left = Math.max(0, d.sav - up), months = outgo ? left / outgo : 0;
+  const outgo = d.exp + d.com + inst, left = Math.max(0, d.sav - up) + epfBack, months = outgo ? left / outgo : 0;
   const s = {
     dsr: dsr <= .4 ? 'good' : dsr <= .6 ? 'warn' : 'bad',
     cash: br >= .2 ? 'good' : br >= .1 ? 'warn' : 'bad',
@@ -1168,7 +1186,7 @@ function rdCalc(price, d){
     em: months >= 6 ? 'good' : months >= 3 ? 'warn' : 'bad',
     med: d.med === 'own' ? 'good' : d.med === 'emp' ? 'warn' : 'bad'
   };
-  return {loan, down, inst, mot, loanDuty, legal, misc, up, ex, dsr, bal, br, outgo, left, months, s};
+  return {margin, loan, down, inst, mot, loanDuty, legal, misc, up, epfBack, ex, dsr, bal, br, outgo, left, months, s};
 }
 function rdMax(d, ok){
   let lo = 0, hi = 5e6;
@@ -1177,9 +1195,9 @@ function rdMax(d, ok){
 }
 
 function calcReady(){
-  const d = {inc: rdNum('rdIncome'), exp: rdNum('rdExpenses'), com: rdNum('rdCommit'), sav: rdNum('rdSavings'),
+  const d = {inc: rdNum('rdIncome'), exp: rdNum('rdExpenses'), com: rdNum('rdCommit'), sav: rdNum('rdSavings'), epf: rdNum('rdEpf'),
     price: rdNum('rdPrice'), rate: rdNum('rdRate'), tenure: rdNum('rdTenure') || 35,
-    margin: Math.min(rdNum('rdMargin'), 100), first: $('rdFirst').checked, med: rdMed};
+    margin: rdMargin, first: $('rdFirst').checked, med: rdMed};
   const NAMES = {1:'Build First', 2:'Almost There', 3:'Ready to Buy'};
   if(!d.inc || !d.price){
     $('rdTier').className = 'amt'; $('rdTier').textContent = 'Fill in your details';
@@ -1212,8 +1230,8 @@ function calcReady(){
   const medTxt = {own:'Own card', emp:'Employer only', none:'None'}[d.med];
   $('rdAfford').innerHTML = line('dsr', 'Debt load (DSR)', rdPct(c.dsr))
     + line('cash', 'Balance left each month', fmt(c.bal))
-    + line('up', 'Upfront cash', fmt(d.sav) + ' of ' + fmt(c.up));
-  $('rdSafety').innerHTML = line('em', 'Emergency fund after buying', c.months.toFixed(1) + ' months')
+    + line('up', 'Cash needed upfront', 'You have ' + fmt(d.sav) + ' of ' + fmt(c.up));
+  $('rdSafety').innerHTML = line('em', 'Emergency fund after buying' + (c.epfBack ? ' (incl. EPF refund)' : ''), c.months.toFixed(1) + ' months')
     + line('med', 'Medical cover', medTxt);
 
   const P = v => d.inc ? Math.round(Math.abs(v) / d.inc * 100) : 0;
@@ -1231,12 +1249,14 @@ function calcReady(){
 
   const tag = c.ex === 'exempt' ? '<span class="tag-exempt">Exempted</span>' : c.ex === 'partial' ? '<span class="tag-exempt">Partial exemption</span>' : '';
   const ur = (l, v) => `<tr><td>${l}</td><td style="text-align:right;">${fmt(v)}</td></tr>`;
-  $('rdUpfront').innerHTML = ur(`Down payment (${100 - d.margin}%)`, c.down)
+  $('rdUpfront').innerHTML = ur(`Down payment (${100 - c.margin}%${d.margin === 'auto' ? ', ' + c.margin + '% loan' : ''})`, c.down)
     + ur('MOT stamp duty (transfer)' + tag, c.mot)
     + ur('Loan agreement stamp duty (0.5%)' + (c.ex === 'exempt' ? '<span class="tag-exempt">Exempted</span>' : ''), c.loanDuty)
     + ur('Legal fees — Sale &amp; Purchase Agreement', c.legal)
     + ur('Valuation, disbursements, moving (est.)', c.misc)
-    + `<tr class="total"><td>Total upfront cash</td><td style="text-align:right;">${fmt(c.up)}</td></tr>`;
+    + `<tr class="total"><td>Cash needed upfront</td><td style="text-align:right;">${fmt(c.up)}</td></tr>`
+    + (c.epfBack ? `<tr><td>EPF refund after signing (est.)</td><td style="text-align:right;">− ${fmt(c.epfBack)}</td></tr>`
+      + `<tr><td><b>Your net cost after EPF refund</b></td><td style="text-align:right;"><b>${fmt(Math.max(0, c.up - c.epfBack))}</b></td></tr>` : '');
 
   const comfy = rdMax(d, x => x.dsr === 'good' && x.cash === 'good' && x.up === 'good');
   const stretch = rdMax(d, x => x.dsr !== 'bad' && x.cash !== 'bad' && x.up !== 'bad');
@@ -1255,7 +1275,7 @@ function calcReady(){
   const steps = [];
   if(s.dsr !== 'good') steps.push([`Your loans would take ${rdPct(c.dsr)} of your income. Getting under 40% means clearing about ${fmt(d.com + c.inst - d.inc * .4)}/month of existing debt, or a cheaper home.`, s.dsr]);
   if(s.cash !== 'good') steps.push([`You would keep ${fmt(Math.max(0, c.bal))}/month (${rdPct(Math.max(0, c.br))} of income) after all payments. Aim for 20% so surprises don't hurt.`, s.cash]);
-  if(s.up !== 'good') steps.push([`You need about ${fmt(c.up)} upfront and have ${fmt(d.sav)}. Short by ${fmt(c.up - d.sav)}.`, s.up]);
+  if(s.up !== 'good') steps.push([`You need about ${fmt(c.up)} upfront and have ${fmt(d.sav)}. Short by ${fmt(c.up - d.sav)}.` + (c.epfBack ? ` EPF can refund about ${fmt(c.epfBack)} after you sign, but you usually need the cash first.` : ''), s.up]);
   if(s.em !== 'good') steps.push([`After buying you would have ${c.months.toFixed(1)} months of expenses saved. Build about ${fmt(c.outgo * 6 - c.left)} more to reach 6 months.`, s.em]);
   if(s.med === 'bad') steps.push([`Get a personal medical card before committing to a ${d.tenure}-year loan. One hospital bill can wipe out your savings.`, 'bad']);
   if(s.med === 'warn') steps.push(['Employer cover ends when the job ends. A personal medical card keeps you protected either way.', 'warn']);
@@ -1263,13 +1283,22 @@ function calcReady(){
   $('rdSteps').innerHTML = steps.map(([t, k]) => `<li style="--dot:${COL[k]}">${t}</li>`).join('');
 }
 
-['rdIncome','rdExpenses','rdCommit','rdSavings','rdPrice','rdRate','rdTenure','rdMargin'].forEach(id => $(id).addEventListener('input', calcReady));
+['rdIncome','rdExpenses','rdCommit','rdSavings','rdEpf','rdPrice','rdRate','rdTenure'].forEach(id => $(id).addEventListener('input', calcReady));
 $('rdFirst').addEventListener('change', calcReady);
 document.querySelectorAll('#rdMedSeg button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#rdMedSeg button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     rdMed = btn.dataset.v;
+    calcReady();
+  });
+});
+
+document.querySelectorAll('#rdMarginSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#rdMarginSeg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    rdMargin = btn.dataset.v === 'auto' ? 'auto' : +btn.dataset.v;
     calcReady();
   });
 });
