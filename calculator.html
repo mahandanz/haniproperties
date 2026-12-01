@@ -617,39 +617,39 @@
       <div class="row2">
         <div class="field">
           <label>Your net monthly income</label>
-          <input type="number" autocomplete="off" id="rdInc1" value="" placeholder="e.g. 4000" min="0" step="100">
+          <input type="text" inputmode="decimal" autocomplete="off" id="rdInc1" value="" placeholder="e.g. 4000" min="0" step="100">
         </div>
         <div class="field">
           <label>Partner's net income (if any)</label>
-          <input type="number" autocomplete="off" id="rdInc2" value="" placeholder="0 if none" min="0" step="100">
+          <input type="text" inputmode="decimal" autocomplete="off" id="rdInc2" value="" placeholder="0 if none" min="0" step="100">
         </div>
       </div>
       <div class="bank-rates-note" style="margin:-8px 0 14px">Take-home pay after EPF, SOCSO and tax. Both incomes count, because two incomes make a home easier to carry.</div>
       <div class="field">
         <label>Monthly household living expenses</label>
-        <input type="number" autocomplete="off" id="rdExpenses" value="" placeholder="e.g. 2800" min="0" step="100">
+        <input type="text" inputmode="decimal" autocomplete="off" id="rdExpenses" value="" placeholder="e.g. 2800" min="0" step="100">
         <div class="bank-rates-note" id="rdExpNote">Food, bills, transport, family. Leave out rent if you'll stop renting after you buy.</div>
       </div>
       <div class="field">
         <label>Existing monthly loan repayments</label>
-        <input type="number" autocomplete="off" id="rdCommit" value="" placeholder="0 if none" min="0" step="50">
+        <input type="text" inputmode="decimal" autocomplete="off" id="rdCommit" value="" placeholder="0 if none" min="0" step="50">
         <div class="bank-rates-note">Car loan, PTPTN, personal loan, credit card minimum payments.</div>
       </div>
 
       <h2 style="margin-top:20px;">Savings</h2>
       <div class="field">
         <label>Emergency savings (RM)</label>
-        <input type="number" autocomplete="off" id="rdSavings" value="" placeholder="e.g. 30000" min="0" step="1000">
+        <input type="text" inputmode="decimal" autocomplete="off" id="rdSavings" value="" placeholder="e.g. 30000" min="0" step="1000">
         <div class="bank-rates-note">Cash, FD or ASB kept for emergencies. Not EPF. This is your safety net for instalments and bills if income stops, so it is never used for the purchase.</div>
       </div>
       <div class="field">
         <label>Cash set aside for buying (RM, optional)</label>
-        <input type="number" autocomplete="off" id="rdFund" value="" placeholder="0 if none" min="0" step="1000">
+        <input type="text" inputmode="decimal" autocomplete="off" id="rdFund" value="" placeholder="0 if none" min="0" step="1000">
         <div class="bank-rates-note">Money saved specifically for the down payment and fees. This is the only cash used for the purchase.</div>
       </div>
       <div class="field">
         <label>EPF Akaun Sejahtera balance (RM, optional)</label>
-        <input type="number" autocomplete="off" id="rdEpf" value="" placeholder="0 if none" min="0" step="1000">
+        <input type="text" inputmode="decimal" autocomplete="off" id="rdEpf" value="" placeholder="0 if none" min="0" step="1000">
         <div class="bank-rates-note">Formerly Account 2. EPF refunds part of the down payment and costs after you sign the SPA, so it adds to your safety net afterwards, not to the cash you need on day one.</div>
       </div>
 
@@ -675,7 +675,7 @@
       <h2 style="margin-top:20px;">The home</h2>
       <div class="field">
         <label>Property price (RM, optional)</label>
-        <input type="number" autocomplete="off" id="rdPrice" value="" min="0" step="10000" placeholder="Leave blank to see your range">
+        <input type="text" inputmode="decimal" autocomplete="off" id="rdPrice" value="" min="0" step="10000" placeholder="Leave blank to see your range">
         <div class="bank-rates-note">Not looking at a unit yet? Leave it blank and we'll check you against the price you can comfortably afford.</div>
       </div>
 
@@ -683,11 +683,11 @@
         <div class="row2">
           <div class="field">
             <label>Expected monthly rent</label>
-            <input type="number" autocomplete="off" id="rdRent" value="" min="0" step="50" placeholder="e.g. 1500">
+            <input type="text" inputmode="decimal" autocomplete="off" id="rdRent" value="" min="0" step="50" placeholder="e.g. 1500">
           </div>
           <div class="field">
             <label>Monthly holding costs</label>
-            <input type="number" autocomplete="off" id="rdHold" value="" placeholder="e.g. 350" min="0" step="10">
+            <input type="text" inputmode="decimal" autocomplete="off" id="rdHold" value="" placeholder="e.g. 350" min="0" step="10">
           </div>
         </div>
         <div class="bank-rates-note" style="margin:-8px 0 14px">Only 80% of the rent is counted, to allow for vacancy, repairs and agent fees. Holding costs: maintenance fee, sinking fund, quit rent and assessment, averaged per month.</div>
@@ -720,9 +720,9 @@
         <div class="bank-rates-note" id="rdMarginNote"></div>
       </div>
       <div class="row3">
-        <div class="field"><label>Rate (% p.a.)</label><input type="number" autocomplete="off" id="rdRate" value="4.2" min="0" step="0.05"></div>
-        <div class="field"><label>Rate rise buffer (%)</label><input type="number" autocomplete="off" id="rdStress" value="1.5" min="0" step="0.25"></div>
-        <div class="field"><label>Tenure (years)</label><input type="number" autocomplete="off" id="rdTenure" value="35" min="5" max="40" step="1"></div>
+        <div class="field"><label>Rate (% p.a.)</label><input type="text" inputmode="decimal" autocomplete="off" id="rdRate" value="4.2" min="0" step="0.05"></div>
+        <div class="field"><label>Rate rise buffer (%)</label><input type="text" inputmode="decimal" autocomplete="off" id="rdStress" value="1.5" min="0" step="0.25"></div>
+        <div class="field"><label>Tenure (years)</label><input type="text" inputmode="decimal" autocomplete="off" id="rdTenure" value="35" min="5" max="40" step="1"></div>
       </div>
       <div class="bank-rates-note" style="margin:-8px 0 14px">Your instalment is tested at the rate plus the buffer, so a future rate rise doesn't turn a "Ready" into a struggle.</div>
       <div class="toggle-row" id="rdFirstRow">
@@ -1243,7 +1243,7 @@ document.querySelectorAll('#depDurationSeg button').forEach(btn => {
    (if something goes wrong). No lead capture; everything stays in the browser. */
 const rdSel = {mode:'own', med1:'own', med2:'own', margin:'auto', loanNo:'1', ownHome:'yes'};
 const RD_MISC = 3000, RD_RENT_SHARE = 0.8;
-const rdNum = id => Math.max(0, +$(id).value || 0);
+const rdNum = id => Math.max(0, parseFloat(String($(id).value).replace(/[^0-9.]/g, '')) || 0);   // accepts 6,500 or RM6500
 const rdPct = x => Math.round(x * 100) + '%';
 const rdMonths = m => (Math.floor(m * 10) / 10).toFixed(1);
 const RD_LBL = {good:'Healthy', warn:'Tight', bad:'Weak'};
