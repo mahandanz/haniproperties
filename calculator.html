@@ -652,6 +652,13 @@
           <button data-v="none">No</button>
         </div>
       </div>
+      <div class="field">
+        <label>Is your household income mostly fixed?</label>
+        <div class="seg" id="rdFixedSeg">
+          <button data-v="yes" class="active">Yes</button>
+          <button data-v="no">No, it varies</button>
+        </div>
+      </div>
 
       <h2 style="margin-top:20px;">The home</h2>
       <div class="field">
@@ -733,7 +740,7 @@
     </div>
   </div>
 
-  <div class="disclaimer">This is an honest self health check for discussion purposes only, not bank approval or financial advice. It answers one question: can your household comfortably carry this home? Affordability thresholds are common rules of thumb: loan repayments under 40% of household income healthy and 40–60% tight; keeping 20% or more of income after all payments healthy and 10–20% tight. The instalment is tested at your rate plus the rate rise buffer. The safety net target is 6 months of all monthly outgoings if the earners have their own insurance (medical, life or critical illness), or 9 months without, since savings then have to absorb health costs too. For couples, "if one income stops" assumes the higher income stops; savings that last 12 months or more on one income count as healthy. Auto loan amount: 100% for homes up to RM500,000 and 90% above for a 1st or 2nd housing loan. Actual margin depends on the bank. Upfront costs use the same stamp duty, first-time buyer exemption (where selected) and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. Emergency savings are never used for the purchase; only the cash set aside for buying is. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower, usually paid after the SPA is signed. Loan legal fees, MRTA/MLTA (usually financed into the loan) and bank processing fees are not included.</div>
+  <div class="disclaimer">This is an honest self health check for discussion purposes only, not bank approval or financial advice. It answers one question: can your household comfortably carry this home? Affordability thresholds are common rules of thumb: loan repayments under 40% of household income healthy and 40–60% tight; keeping 20% or more of income after all payments healthy and 10–20% tight. The instalment is tested at your rate plus the rate rise buffer. The safety net target is 6 months of all monthly outgoings, plus 3 months without personal insurance (medical, life or critical illness) and plus 3 months if household income varies (commission, contract or self-employed), since savings then have to absorb more. For couples, "if one income stops" assumes the higher income stops; savings that last 12 months or more on one income count as healthy. Auto loan amount: 100% for homes up to RM500,000 and 90% above for a 1st or 2nd housing loan. Actual margin depends on the bank. Upfront costs use the same stamp duty, first-time buyer exemption (where selected) and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. Emergency savings are never used for the purchase; only the cash set aside for buying is. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower, usually paid after the SPA is signed. Loan legal fees, MRTA/MLTA (usually financed into the loan) and bank processing fees are not included.</div>
   </div>
   <!-- ============ /READY TO BUY TAB ============ -->
 
@@ -1193,7 +1200,7 @@ document.querySelectorAll('#depDurationSeg button').forEach(btn => {
 /* ================= READY TO BUY CHECK ================= */
 /* Honest self health check: affordability (if nothing goes wrong) + safety net
    (if something goes wrong). No lead capture; everything stays in the browser. */
-const rdSel = {mode:'own', med1:'own', med2:'own', margin:'auto', loanNo:'1', ownHome:'yes'};
+const rdSel = {fixed:'yes', mode:'own', med1:'own', med2:'own', margin:'auto', loanNo:'1', ownHome:'yes'};
 const RD_MISC = 3000, RD_RENT_SHARE = 0.8;
 const rdNum = id => $(id) ? Math.max(0, parseFloat(String($(id).value).replace(/[^0-9.]/g, '')) || 0) : 0;   // accepts 6,500 or RM6500
 const rdPct = x => Math.round(x * 100) + '%';
@@ -1244,7 +1251,8 @@ function rdCalc(price, d){
   const buffer = d.sav + fundLeft + epfBack;
   const meds = d.inc2 > 0 ? [d.med1, d.med2] : [d.med1];
   const allOwn = meds.every(m => m === 'own');
-  const target = allOwn ? 6 : 9;
+  // Each risk without a mitigation adds 3 months to the savings target
+  const target = 6 + (allOwn ? 0 : 3) + (d.fixed === 'no' ? 3 : 0);
   const runway = outgo ? buffer / outgo : 99;
   const runwayRent = outgo - rentC > 0 ? buffer / (outgo - rentC) : 99;
   const couple = d.inc1 > 0 && d.inc2 > 0;
@@ -1295,7 +1303,7 @@ function calcReady(){
   const d = {mode: rdSel.mode, inc1: rdNum('rdInc1'), inc2: rdNum('rdInc2'), exp: rdNum('rdExpenses'), com: rdNum('rdCommit'),
     sav: rdNum('rdSavings'), fund: rdNum('rdFund'), epf: rdNum('rdEpf'), med1: rdSel.med1, med2: rdSel.med2,
     price: rdNum('rdPrice'), rent: rdNum('rdRent'), hold: rdNum('rdHold'), loanNo: rdSel.loanNo, ownHome: rdSel.ownHome,
-    margin: rdSel.margin, rate: rdNum('rdRate'), stress: rdNum('rdStress'), tenure: rdNum('rdTenure') || 35, first: $('rdFirst').checked};
+    fixed: rdSel.fixed, margin: rdSel.margin, rate: rdNum('rdRate'), stress: rdNum('rdStress'), tenure: rdNum('rdTenure') || 35, first: $('rdFirst').checked};
   d.inc = d.inc1 + d.inc2;
   const inv = d.mode === 'inv';
 
@@ -1429,7 +1437,7 @@ function calcReady(){
   $('rdSafety').innerHTML = line('med', 'Insurance', medTxt,
       allOwnNote(c.meds) )
     + line('em', 'If all income stops', rdMonths(c.runway) + ' months',
-      `${bufTxt} would pay all monthly outgoings of ${fmt(c.outgo)} for ${rdMonths(c.runway)} months. Aim: ${c.target} months or more.`)
+      `${bufTxt} would pay all monthly outgoings of ${fmt(c.outgo)} for ${rdMonths(c.runway)} months. Aim: ${c.target} months or more${c.target > 6 ? ' (higher because ' + [d.med1 !== 'own' ? 'there\'s no personal insurance' : '', d.fixed === 'no' ? 'your income varies' : ''].filter(Boolean).join(' and ') + ')' : ''}.`)
     + (c.couple ? line('one', 'If one income stops', !c.oneShort ? 'Covered' : rdMonths(c.oneRunway) + ' months',
       !c.oneShort ? `If ${stopWho} stops, ${keepWho} ${fmt(c.oneInc)} alone still covers all monthly outgoings.`
         : `If ${stopWho} stops, ${keepWho} ${fmt(c.oneInc)} alone leaves you ${fmt(c.oneShort)} short each month. Your savings would cover that gap for ${rdMonths(c.oneRunway)} months. Aim: 12 months or more.`) : '');
@@ -1472,8 +1480,8 @@ function calcReady(){
   if(s.cash !== 'good') steps.push([`You would keep ${fmt(Math.max(0, c.bal))}/month (${rdPct(Math.max(0, c.br))} of income)${inv ? ' without a tenant' : ''}. Aim for 20% so surprises don't hurt.`, s.cash]);
   if(c.dpShort > 0) steps.push([`You need ${fmt(c.up)} in your buying fund (down payment at SPA signing plus fees). Set aside ${fmt(c.dpShort + c.feesShort)} more, separate from your emergency savings.` + epfNote, 'bad']);
   else if(c.feesShort > 0) steps.push([`Set aside ${fmt(c.feesShort)} more in your buying fund for legal fees and other costs. Keep your emergency savings untouched.` + epfNote, 'bad']);
-  if(d.med1 === 'none') steps.push([`Get your own insurance (at least a medical card) for ${d.inc2 > 0 ? 'each earner' : 'yourself'}. One hospital bill can wipe out your savings, and it lowers your savings target from 9 to 6 months.`, 'bad']);
-  if(s.em !== 'good') steps.push([`Your safety net would cover ${rdMonths(c.runway)} months of outgoings. Build about ${fmt(c.outgo * c.target - c.buffer)} more to reach ${c.target} months${c.target === 9 ? ' (the target is higher without your own insurance)' : ''}.`, s.em]);
+  if(d.med1 === 'none') steps.push([`Get your own insurance (at least a medical card) for ${d.inc2 > 0 ? 'each earner' : 'yourself'}. One hospital bill can wipe out your savings, and it lowers your savings target by 3 months.`, 'bad']);
+  if(s.em !== 'good') steps.push([`Your safety net would cover ${rdMonths(c.runway)} months of outgoings. Build about ${fmt(c.outgo * c.target - c.buffer)} more to reach ${c.target} months${c.target > 6 ? ' (higher because ' + [d.med1 !== 'own' ? 'there\'s no personal insurance' : '', d.fixed === 'no' ? 'your income varies' : ''].filter(Boolean).join(' and ') + ')' : ''}.`, s.em]);
   if(c.couple && s.one !== 'good') steps.push([`On one income alone you'd be short ${fmt(c.oneShort)} a month, and your savings would last ${rdMonths(c.oneRunway)} months. A bigger safety net or lower commitments would close the gap.`, s.one]);
   if(inv && c.hasRoi && c.ret !== 'strong') steps.push([`Even with a tenant, the property costs you ${fmt(-c.cfProp)} a month at a ${(c.net * 100).toFixed(1)}% net yield. A lower price, higher rent or smaller loan would improve the return.`, c.ret === 'weak' ? 'bad' : 'warn']);
   if(inv && c.bal < 0) steps.push([`Without a tenant you'd be short ${fmt(-c.bal)} a month. Make sure you can carry that through vacancies before buying.`, 'bad']);
@@ -1494,7 +1502,7 @@ function calcReady(){
 ['rdInc1','rdInc2','rdExpenses','rdCommit','rdSavings','rdFund','rdEpf','rdPrice','rdRent','rdHold','rdRate','rdStress','rdTenure']
   .forEach(id => $(id) && $(id).addEventListener('input', calcReady));
 $('rdFirst').addEventListener('change', calcReady);
-[['rdModeSeg','mode'],['rdMedSeg','med'],['rdMarginSeg','margin'],['rdLoanNoSeg','loanNo'],['rdOwnHomeSeg','ownHome']].forEach(([seg, key]) => {
+[['rdModeSeg','mode'],['rdMedSeg','med'],['rdFixedSeg','fixed'],['rdMarginSeg','margin'],['rdLoanNoSeg','loanNo'],['rdOwnHomeSeg','ownHome']].forEach(([seg, key]) => {
   document.querySelectorAll('#' + seg + ' button').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#' + seg + ' button').forEach(b => b.classList.remove('active'));
