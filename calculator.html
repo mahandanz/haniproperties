@@ -612,9 +612,14 @@
 
       <h2 style="margin-top:20px;">Savings &amp; protection</h2>
       <div class="field">
-        <label>Savings you can use (RM)</label>
-        <input type="number" id="rdSavings" value="90000" min="0" step="1000">
-        <div class="bank-rates-note">Cash, fixed deposits, ASB. Not EPF.</div>
+        <label>Emergency savings (RM)</label>
+        <input type="number" id="rdSavings" value="30000" min="0" step="1000">
+        <div class="bank-rates-note">Cash, FD or ASB you keep for emergencies. Not EPF. This is your safety net for instalments and bills if income stops, so it is never used for the purchase.</div>
+      </div>
+      <div class="field">
+        <label>Cash set aside for buying (RM, optional)</label>
+        <input type="number" id="rdFund" value="10000" min="0" step="1000">
+        <div class="bank-rates-note">Money saved specifically for the down payment and fees. This is the only cash used for the purchase.</div>
       </div>
       <div class="field">
         <label>EPF Akaun Sejahtera balance (RM, optional)</label>
@@ -700,7 +705,7 @@
     </div>
   </div>
 
-  <div class="disclaimer">This is a rough readiness check for discussion purposes only, not bank approval or financial advice. Healthy / Tight / Weak thresholds are common rules of thumb: DSR under 40% healthy and 40–60% tight (banks may approve up to roughly 60–70%, see the DSR tab, but a lower ratio leaves room to live); keeping 20% or more of income after all payments healthy and 10–20% tight; 6 or more months of expenses saved after buying healthy and 3–6 months tight. Auto loan amount assumes a 100% loan for homes up to RM500,000 and 90% above that; actual margin depends on the bank and your profile. Upfront costs use the same stamp duty, first-time buyer exemption and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower. It is usually paid after the SPA is signed, so it is not counted as day-one cash. Loan legal fees, MRTA/MLTA and bank processing fees are not included. Always confirm actual figures with your bank or lawyer.</div>
+  <div class="disclaimer">This is a rough readiness check for discussion purposes only, not bank approval or financial advice. Healthy / Tight / Weak thresholds are common rules of thumb: DSR under 40% healthy and 40–60% tight (banks may approve up to roughly 60–70%, see the DSR tab, but a lower ratio leaves room to live); keeping 20% or more of income after all payments healthy and 10–20% tight; 6 or more months of expenses saved after buying healthy and 3–6 months tight. Auto loan amount assumes a 100% loan for homes up to RM500,000 and 90% above that; actual margin depends on the bank and your profile. Upfront costs use the same stamp duty, first-time buyer exemption and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower. It is usually paid after the SPA is signed, so it is not counted as day-one cash. Emergency savings are never used for the purchase; only the cash set aside for buying is. Loan legal fees, MRTA/MLTA and bank processing fees are not included. Always confirm actual figures with your bank or lawyer.</div>
   </div>
   <!-- ============ /READY TO BUY TAB ============ -->
 
@@ -1174,19 +1179,25 @@ function rdCalc(price, d){
   if(d.first && price <= 500000){ mot = 0; loanDuty = 0; ex = 'exempt'; }
   else if(d.first && price <= 1000000){ mot -= motStampDuty(500000, false); ex = 'partial'; }
   const legal = price > 0 ? legalFeeSPA(price) : 0, misc = price > 0 ? RD_MISC : 0;
-  const up = down + mot + loanDuty + legal + misc;
+  const fees = mot + loanDuty + legal + misc, up = down + fees;
+  /* Only the buying fund pays for the purchase: down payment first, then fees.
+     Emergency savings are never touched; they stay to cover instalments and bills in an emergency. */
+  const fundAfterDp = d.fund - down, dpShort = Math.max(0, -fundAfterDp);
+  const feesFromFund = Math.min(fees, Math.max(0, fundAfterDp));
+  const feesShort = fees - feesFromFund;
+  const fundLeft = Math.max(0, fundAfterDp - feesFromFund);
   const epfBack = price > 0 ? Math.min(down + price * 0.1, d.epf) : 0;
   const dsr = d.inc ? (d.com + inst) / d.inc : 9;
   const bal = d.inc - d.exp - d.com - inst, br = d.inc ? bal / d.inc : -1;
-  const outgo = d.exp + d.com + inst, left = Math.max(0, d.sav - up) + epfBack, months = outgo ? left / outgo : 0;
+  const outgo = d.exp + d.com + inst, left = d.sav + fundLeft + epfBack, months = outgo ? left / outgo : 0;
   const s = {
     dsr: dsr <= .4 ? 'good' : dsr <= .6 ? 'warn' : 'bad',
     cash: br >= .2 ? 'good' : br >= .1 ? 'warn' : 'bad',
-    up: d.sav >= up ? 'good' : d.sav >= down ? 'warn' : 'bad',
+    up: dpShort > 0 || feesShort > 0 ? 'bad' : 'good',
     em: months >= 6 ? 'good' : months >= 3 ? 'warn' : 'bad',
     med: d.med === 'own' ? 'good' : d.med === 'emp' ? 'warn' : 'bad'
   };
-  return {margin, loan, down, inst, mot, loanDuty, legal, misc, up, epfBack, ex, dsr, bal, br, outgo, left, months, s};
+  return {margin, loan, down, inst, mot, loanDuty, legal, misc, fees, up, dpShort, feesFromFund, feesShort, fundLeft, epfBack, ex, dsr, bal, br, outgo, left, months, s};
 }
 function rdMax(d, ok){
   let lo = 0, hi = 5e6;
@@ -1195,7 +1206,7 @@ function rdMax(d, ok){
 }
 
 function calcReady(){
-  const d = {inc: rdNum('rdIncome'), exp: rdNum('rdExpenses'), com: rdNum('rdCommit'), sav: rdNum('rdSavings'), epf: rdNum('rdEpf'),
+  const d = {inc: rdNum('rdIncome'), exp: rdNum('rdExpenses'), com: rdNum('rdCommit'), sav: rdNum('rdSavings'), fund: rdNum('rdFund'), epf: rdNum('rdEpf'),
     price: rdNum('rdPrice'), rate: rdNum('rdRate'), tenure: rdNum('rdTenure') || 35,
     margin: rdMargin, first: $('rdFirst').checked, med: rdMed};
   const NAMES = {1:'Build First', 2:'Almost There', 3:'Ready to Buy'};
@@ -1230,8 +1241,8 @@ function calcReady(){
   const medTxt = {own:'Own card', emp:'Employer only', none:'None'}[d.med];
   $('rdAfford').innerHTML = line('dsr', 'Debt load (DSR)', rdPct(c.dsr))
     + line('cash', 'Balance left each month', fmt(c.bal))
-    + line('up', 'Cash needed upfront', 'You have ' + fmt(d.sav) + ' of ' + fmt(c.up));
-  $('rdSafety').innerHTML = line('em', 'Emergency fund after buying' + (c.epfBack ? ' (incl. EPF refund)' : ''), c.months.toFixed(1) + ' months')
+    + line('up', 'Cash needed upfront', fmt(c.up));
+  $('rdSafety').innerHTML = line('em', 'Emergency fund after buying' + (c.epfBack ? ' (incl. EPF refund)' : ''), (Math.floor(c.months * 10) / 10).toFixed(1) + ' months')
     + line('med', 'Medical cover', medTxt);
 
   const P = v => d.inc ? Math.round(Math.abs(v) / d.inc * 100) : 0;
@@ -1255,6 +1266,8 @@ function calcReady(){
     + ur('Legal fees — Sale &amp; Purchase Agreement', c.legal)
     + ur('Valuation, disbursements, moving (est.)', c.misc)
     + `<tr class="total"><td>Cash needed upfront</td><td style="text-align:right;">${fmt(c.up)}</td></tr>`
+    + `<tr><td>From your buying fund</td><td style="text-align:right;">− ${fmt(Math.min(d.fund, c.down) + c.feesFromFund)}</td></tr>`
+    + (c.dpShort + c.feesShort > 0 ? `<tr><td><b style="color:var(--bad)">Still short</b></td><td style="text-align:right;"><b style="color:var(--bad)">${fmt(c.dpShort + c.feesShort)}</b></td></tr>` : '')
     + (c.epfBack ? `<tr><td>EPF refund after signing (est.)</td><td style="text-align:right;">− ${fmt(c.epfBack)}</td></tr>`
       + `<tr><td><b>Your net cost after EPF refund</b></td><td style="text-align:right;"><b>${fmt(Math.max(0, c.up - c.epfBack))}</b></td></tr>` : '');
 
@@ -1275,15 +1288,17 @@ function calcReady(){
   const steps = [];
   if(s.dsr !== 'good') steps.push([`Your loans would take ${rdPct(c.dsr)} of your income. Getting under 40% means clearing about ${fmt(d.com + c.inst - d.inc * .4)}/month of existing debt, or a cheaper home.`, s.dsr]);
   if(s.cash !== 'good') steps.push([`You would keep ${fmt(Math.max(0, c.bal))}/month (${rdPct(Math.max(0, c.br))} of income) after all payments. Aim for 20% so surprises don't hurt.`, s.cash]);
-  if(s.up !== 'good') steps.push([`You need about ${fmt(c.up)} upfront and have ${fmt(d.sav)}. Short by ${fmt(c.up - d.sav)}.` + (c.epfBack ? ` EPF can refund about ${fmt(c.epfBack)} after you sign, but you usually need the cash first.` : ''), s.up]);
-  if(s.em !== 'good') steps.push([`After buying you would have ${c.months.toFixed(1)} months of expenses saved. Build about ${fmt(c.outgo * 6 - c.left)} more to reach 6 months.`, s.em]);
+  const epfNote = c.epfBack ? ` EPF can refund about ${fmt(c.epfBack)} after you sign, but you usually need the cash first.` : '';
+  if(c.dpShort > 0) steps.push([`You need ${fmt(c.up)} in your buying fund (down payment at SPA signing plus fees). Set aside ${fmt(c.dpShort + c.feesShort)} more, separate from your emergency savings.` + epfNote, 'bad']);
+  else if(c.feesShort > 0) steps.push([`Set aside ${fmt(c.feesShort)} more in your buying fund for legal fees and other costs. Keep your emergency savings untouched.` + epfNote, 'bad']);
+  if(s.em !== 'good') steps.push([`After buying you would have ${(Math.floor(c.months * 10) / 10).toFixed(1)} months of expenses saved. Build about ${fmt(c.outgo * 6 - c.left)} more to reach 6 months.`, s.em]);
   if(s.med === 'bad') steps.push([`Get a personal medical card before committing to a ${d.tenure}-year loan. One hospital bill can wipe out your savings.`, 'bad']);
   if(s.med === 'warn') steps.push(['Employer cover ends when the job ends. A personal medical card keeps you protected either way.', 'warn']);
   $('rdStepsWrap').style.display = steps.length ? '' : 'none';
   $('rdSteps').innerHTML = steps.map(([t, k]) => `<li style="--dot:${COL[k]}">${t}</li>`).join('');
 }
 
-['rdIncome','rdExpenses','rdCommit','rdSavings','rdEpf','rdPrice','rdRate','rdTenure'].forEach(id => $(id).addEventListener('input', calcReady));
+['rdIncome','rdExpenses','rdCommit','rdSavings','rdFund','rdEpf','rdPrice','rdRate','rdTenure'].forEach(id => $(id).addEventListener('input', calcReady));
 $('rdFirst').addEventListener('change', calcReady);
 document.querySelectorAll('#rdMedSeg button').forEach(btn => {
   btn.addEventListener('click', () => {
