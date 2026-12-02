@@ -194,10 +194,9 @@ def _spans(items) -> str:
 
 
 def pics_div(r: dict) -> str:
-    """Empty photo strip for a unit row. /unit-pics.js fills it (max 3 photos,
-    placeholder if none) only when the row is tapped open, so the list itself
-    downloads no images."""
-    return f'<div class="row-pics" data-pics="{html.escape(_clean(r.get("image")), quote=True)}"></div>'
+    """Unit photos were dropped from the site (Dec 2026): the CSV image field
+    is now always "-", so an opened row shows details + WhatsApp only."""
+    return ""
 
 
 WA_ROW_TEXT = "\U0001F4AC WhatsApp for more pictures/info"
@@ -474,14 +473,9 @@ UNIT_PICS_TAG = f'<script src="/unit-pics.js?v={UNIT_PICS_VER}"></script>'
 
 
 def add_unit_pics(text: str) -> str:
-    """Template housekeeping: load /unit-pics.js (photos in opened rows),
-    just before /search.js. Safe to re-run; refreshes the version tag."""
-    if re.search(r'<script src="/unit-pics\.js', text):
-        return re.sub(r'<script src="/unit-pics\.js(\?v=\w+)?"></script>', UNIT_PICS_TAG, text)
-    for tag in ('<script src="/search.js"></script>', '<script src="/search.js?v=20261103"></script>'):
-        if tag in text:
-            return text.replace(tag, UNIT_PICS_TAG + "\n" + tag, 1)
-    return text.replace("</body>", UNIT_PICS_TAG + "\n</body>", 1)
+    """Template housekeeping: unit photos were dropped (Dec 2026), so this now
+    REMOVES the /unit-pics.js tag from a page. Safe to re-run."""
+    return re.sub(r'[ \t]*<script src="/unit-pics\.js(\?v=\w+)?"></script>\n?', '', text)
 
 
 # Area pages' client-side coaBadge(): same data-ref as the static cards, so the
@@ -603,8 +597,8 @@ ROWS_CSS = """/*ROWS_CSS_START*/
     /*ROWS_CSS_END*/"""
 
 ROWS_JS = r"""/*ROWS_JS_START*/
-/* Unit rows (text only). Tap a row to open details, up to 3 photos
-   (loaded by /unit-pics.js only when opened) + WhatsApp.
+/* Unit rows (text only). Tap a row to open details + WhatsApp.
+   (No unit photos since Dec 2026.)
    Written by build_static_listings.py (ROWS_JS); unit_row() there writes the
    same markup for the static copy -- edit both there. */
 const ROW_TXT = { bed: 'bed', bath: 'bath', moveIn: 'Move-in: ', est: 'Est. RM ', inst: '/mo instalment', near: 'Near:', mo: '/mo', wa: '💬 WhatsApp for more pictures/info' };
@@ -642,7 +636,7 @@ function unitRow(r, rent) {
       `<span class="card-zone">${spans(sub)}</span></span>` +
       `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>` +
     `</button>` +
-    `<div class="row-more"><div class="row-pics" data-pics="${escHtml(clean(r.image))}"></div>` +
+    `<div class="row-more">` +
       `<div class="row-specs"><span class="bits">${spans(more)}</span>${ref ? `<span class="badge-coa">${escHtml(ref)}</span>` : ''}</div>` +
       (clean(r.anchors) ? `<div class="card-anchors"><b>${ROW_TXT.near}</b> ${escHtml(r.anchors)}</div>` : '') +
       `<a href="${escHtml(waRef(r, fallback))}" class="card-cta" target="_blank" rel="noopener noreferrer">${ROW_TXT.wa}</a>` +
