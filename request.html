@@ -596,6 +596,17 @@ function applyRole() {
     const r = el.dataset.req;
     el.required = r === role || (role === 'owner' && r === 'owner-' + intent);
   });
+  // keep the URL in sync so the current view can be shared or bookmarked
+  const q = new URLSearchParams(location.search);
+  if (role === 'owner') {
+    q.set('type', 'owner');
+    intent === 'sale' ? q.set('intent', 'sale') : q.delete('intent');
+  } else {
+    q.delete('type');
+    q.delete('intent');
+  }
+  const qs = q.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
 }
 document.querySelectorAll('input[name="role"], input[name="owner_intent"]').forEach(r => r.addEventListener('change', applyRole));
 
