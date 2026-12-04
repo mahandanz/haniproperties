@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Register Interest — Hani Properties</title>
-  <meta name="description" content="Tell us what you're looking for — rent or buy — and Hani Properties will get back to you within 24 hours with matching options." />
+  <meta name="description" content="Looking for a place to rent, or have a property to rent out or sell? Tell Hani Properties what you need and we'll get back to you within 24 hours." />
   <link rel="canonical" href="https://haniproperties.com/request.html" />
   <meta property="og:title" content="Register Interest — Hani Properties" />
-  <meta property="og:description" content="Can't find the right listing? Tell us what you need and we'll find it for you." />
+  <meta property="og:description" content="Looking to rent, or want to rent out or sell your property? Tell us what you need." />
   <meta property="og:url" content="https://haniproperties.com/request.html" />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,8 +105,13 @@
     .two > .field-group{min-width:0}
     #requestForm > .block-title:not(:first-child){margin-top:4px;padding-top:20px}
 
-    .reassure-note{background:#eef7f0;border:1px solid #cfe8d8;border-radius:9px;padding:10px 13px;font-size:12.5px;color:#1B4D35;line-height:1.6;margin-top:8px;display:none}
-    .reassure-note.visible{display:block}
+    /* Owner / Prospect switching */
+    .role-block{display:none;margin-bottom:22px}
+    .role-block.visible{display:block}
+    .sub-block{display:none}
+    .sub-block.visible{display:block}
+    .sub-block .block-title{margin-top:8px;padding-top:14px;border-top:1px solid #e3ddd0}
+    .conditional-block .sub-block .two:last-child > .field-group:nth-last-child(-n+2){margin-bottom:0}
 
     .submit-btn{font-family:inherit;width:100%;background:#2a5c3a;color:#fff;font-size:14px;font-weight:700;padding:14px;border:none;border-radius:9px;cursor:pointer;transition:background .18s;margin-top:8px}
     .submit-btn:hover{background:#1e4a2c}
@@ -170,8 +175,8 @@
 
 <section class="hero">
   <div class="hero-eyebrow" data-bm="Daftar Minat" data-en="Register Interest">Register Interest</div>
-  <h1 data-bm="Tak Jumpa Yang Sesuai?" data-en="Can't Find the Right Fit?">Can't Find the Right Fit?</h1>
-  <p class="hero-desc" data-bm="Bagitau kami apa yang anda cari — sewa atau beli — dan kami akan hubungi anda dalam 24 jam dengan pilihan yang sesuai." data-en="Tell us what you're looking for — rent or buy — and we'll get back to you within 24 hours with matching options.">Tell us what you're looking for — rent or buy — and we'll get back to you within 24 hours with matching options.</p>
+  <h1 data-bm="Macam Mana Kami Boleh Bantu?" data-en="How Can We Help?">How Can We Help?</h1>
+  <p class="hero-desc" data-bm="Cari rumah untuk disewa, atau ada unit nak sewakan atau jual? Isi borang ini dan kami akan hubungi anda dalam 24 jam." data-en="Looking for a place to rent, or have a unit to rent out or sell? Fill in this form and we'll get back to you within 24 hours.">Looking for a place to rent, or have a unit to rent out or sell? Fill in this form and we'll get back to you within 24 hours.</p>
 </section>
 
 <div class="breadcrumb">
@@ -200,27 +205,30 @@
                data-ph-bm="Nama penuh anda" data-ph-en="Your full name" placeholder="Your full name">
       </div>
 
-      <p class="block-title" data-bm="Apa Yang Dicari" data-en="Looking For">Looking For</p>
-
-      <!-- Looking to -->
+      <!-- Owner or Prospect -->
       <div class="field-group">
-        <label class="field-label"><span data-bm="Mencari Untuk" data-en="Looking To">Looking To</span><span class="req">*</span></label>
+        <label class="field-label"><span data-bm="Saya" data-en="I Am">I Am</span><span class="req">*</span></label>
         <div class="pill-group">
           <div class="pill-option">
-            <input type="radio" name="looking_to" id="opt-rent" value="Rent" checked>
-            <label for="opt-rent" data-bm="Sewa" data-en="Rent">Rent</label>
+            <input type="radio" name="role" id="role-prospect" value="prospect" checked>
+            <label for="role-prospect" data-bm="Nak Sewa Rumah" data-en="Looking to Rent">Looking to Rent</label>
           </div>
           <div class="pill-option">
-            <input type="radio" name="looking_to" id="opt-buy" value="Buy">
-            <label for="opt-buy" data-bm="Beli" data-en="Buy">Buy</label>
+            <input type="radio" name="role" id="role-owner" value="owner">
+            <label for="role-owner" data-bm="Pemilik Rumah" data-en="Property Owner">Property Owner</label>
           </div>
         </div>
       </div>
 
+      <!-- ================= PROSPECT (rent only) ================= -->
+      <div class="role-block visible" id="prospectBlock">
+
+      <p class="block-title" data-bm="Apa Yang Dicari" data-en="Looking For">Looking For</p>
+
       <!-- Areas of interest -->
       <div class="field-group">
         <label class="field-label"><span data-bm="Kawasan Diminati" data-en="Area(s) of Interest">Area(s) of Interest</span><span class="req">*</span></label>
-        <input required class="field-input" type="text" name="areas_of_interest" id="areasOfInterest"
+        <input data-req="prospect" class="field-input" type="text" name="areas_of_interest" id="areasOfInterest"
                data-ph-bm="Contoh: Shah Alam, Subang Jaya" data-ph-en="e.g. Shah Alam, Subang Jaya"
                placeholder="e.g. Shah Alam, Subang Jaya">
         <p class="field-hint" data-bm="Boleh senaraikan lebih dari satu kawasan." data-en="Feel free to list more than one area.">Feel free to list more than one area.</p>
@@ -228,17 +236,17 @@
 
       <!-- Budget range -->
       <div class="field-group">
-        <label class="field-label"><span data-bm="Budget" data-en="Budget Range">Budget Range</span><span class="req">*</span></label>
-        <select required class="field-input" name="budget_range" id="budgetRange"></select>
+        <label class="field-label"><span data-bm="Budget Sewa (sebulan)" data-en="Rental Budget (monthly)">Rental Budget (monthly)</span><span class="req">*</span></label>
+        <select data-req="prospect" class="field-input" name="budget_range" id="budgetRange"></select>
       </div>
 
-      <!-- RENT-ONLY BLOCK -->
+      <!-- Tenant profile + preferences -->
       <div class="conditional-block visible" id="rentBlock">
         <p class="block-title" data-bm="Profil" data-en="Profile">Profile</p>
         <div class="two">
           <div class="field-group">
             <label class="field-label"><span data-bm="Warganegara" data-en="Nationality">Nationality</span><span class="req">*</span></label>
-            <select data-req-rent class="field-input" id="nationality">
+            <select data-req="prospect" class="field-input" id="nationality">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
               <option data-bm="Malaysia" data-en="Malaysian">Malaysian</option>
               <option data-bm="Bukan Malaysia" data-en="Non-Malaysian">Non-Malaysian</option>
@@ -254,7 +262,7 @@
           </div>
           <div class="field-group" style="grid-column:1/-1">
             <label class="field-label"><span data-bm="Status Kahwin" data-en="Marital Status">Marital Status</span><span class="req">*</span></label>
-            <select data-req-rent class="field-input" id="marital">
+            <select data-req="prospect" class="field-input" id="marital">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
               <option data-bm="Bujang" data-en="Single">Single</option>
               <option data-bm="Berkahwin" data-en="Married">Married</option>
@@ -262,7 +270,7 @@
           </div>
           <div class="field-group">
             <label class="field-label"><span data-bm="Bil. Dewasa" data-en="No. of Adults">No. of Adults</span><span class="req">*</span></label>
-            <select data-req-rent class="field-input" id="adults">
+            <select data-req="prospect" class="field-input" id="adults">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
               <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option>
             </select>
@@ -277,7 +285,7 @@
         </div>
         <div class="field-group">
           <label class="field-label"><span data-bm="Pekerjaan" data-en="Occupation">Occupation</span><span class="req">*</span></label>
-          <input data-req-rent class="field-input" type="text" id="occupation" data-ph-bm="Contoh: Jurutera" data-ph-en="e.g. Engineer" placeholder="e.g. Engineer">
+          <input data-req="prospect" class="field-input" type="text" id="occupation" data-ph-bm="Contoh: Jurutera" data-ph-en="e.g. Engineer" placeholder="e.g. Engineer">
         </div>
         <div class="field-group">
           <label class="field-label" data-bm="Pekerjaan Pasangan (jika berkahwin)" data-en="Spouse's Occupation (if married)">Spouse's Occupation (if married)</label>
@@ -285,7 +293,7 @@
         </div>
         <div class="field-group">
           <label class="field-label"><span data-bm="Tempat Kerja (syarikat & lokasi)" data-en="Workplace (company & location)">Workplace (company & location)</span><span class="req">*</span></label>
-          <input data-req-rent class="field-input" type="text" name="work_location" id="workLocation"
+          <input data-req="prospect" class="field-input" type="text" name="work_location" id="workLocation"
                  data-ph-bm="Contoh: Petronas, KLCC" data-ph-en="e.g. Petronas, KLCC" placeholder="e.g. Petronas, KLCC">
         </div>
 
@@ -293,7 +301,7 @@
         <div class="two">
           <div class="field-group">
             <label class="field-label"><span data-bm="Jenis" data-en="Type">Type</span><span class="req">*</span></label>
-            <select data-req-rent class="field-input" id="propType">
+            <select data-req="prospect" class="field-input" id="propType">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
               <option data-bm="Landed" data-en="Landed">Landed</option>
               <option data-bm="High-rise" data-en="High-rise">High-rise</option>
@@ -302,7 +310,7 @@
           </div>
           <div class="field-group">
             <label class="field-label"><span data-bm="Perabot" data-en="Furnishing">Furnishing</span><span class="req">*</span></label>
-            <select data-req-rent class="field-input" id="furnishing">
+            <select data-req="prospect" class="field-input" id="furnishing">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
               <option data-bm="Basic" data-en="Basic">Basic</option>
               <option data-bm="Partly" data-en="Partly">Partly</option>
@@ -331,7 +339,7 @@
         <div class="two">
           <div class="field-group">
             <label class="field-label"><span data-bm="Tarikh Masuk" data-en="Move-in Date">Move-in Date</span><span class="req">*</span></label>
-            <input data-req-rent class="field-input" type="month" name="move_in_date" id="moveInDate">
+            <input data-req="prospect" class="field-input" type="month" name="move_in_date" id="moveInDate">
           </div>
           <div class="field-group">
             <label class="field-label" data-bm="Tempoh Sewa" data-en="Tenancy Period">Tenancy Period</label>
@@ -344,7 +352,7 @@
           </div>
           <div class="field-group">
             <label class="field-label"><span data-bm="Haiwan Peliharaan" data-en="Pets">Pets</span><span class="req">*</span></label>
-            <select data-req-rent class="field-input" id="pets">
+            <select data-req="prospect" class="field-input" id="pets">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
               <option data-bm="Tiada" data-en="None">None</option>
               <option data-bm="Kucing" data-en="Cat">Cat</option>
@@ -354,7 +362,7 @@
           </div>
           <div class="field-group">
             <label class="field-label"><span data-bm="Deposit Sedia?" data-en="Deposit Ready?">Deposit Ready?</span><span class="req">*</span></label>
-            <select data-req-rent class="field-input" id="deposit">
+            <select data-req="prospect" class="field-input" id="deposit">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
               <option data-bm="Ya" data-en="Yes">Yes</option>
               <option data-bm="Perlu masa" data-en="Need time">Need time</option>
@@ -364,54 +372,151 @@
         <p class="field-hint" style="margin-top:-12px" data-bm="Biasanya 2 bulan deposit + 1 utiliti + sewa bulan pertama." data-en="Usually 2 months deposit + 1 utility + first month's rent.">Usually 2 months deposit + 1 utility + first month's rent.</p>
       </div>
 
-      <!-- BUY-ONLY BLOCK -->
-      <div class="conditional-block" id="buyBlock">
-        <div class="field-group">
-          <label class="field-label" data-bm="Tujuan Pembelian" data-en="Purchase Intent">Purchase Intent</label>
-          <div class="pill-group">
-            <div class="pill-option">
-              <input type="radio" name="purchase_intent" id="intent-own" value="Own Stay" checked>
-              <label for="intent-own" data-bm="Untuk Didiami" data-en="Own Stay">Own Stay</label>
-            </div>
-            <div class="pill-option">
-              <input type="radio" name="purchase_intent" id="intent-invest" value="Investment">
-              <label for="intent-invest" data-bm="Pelaburan" data-en="Investment">Investment</label>
-            </div>
-          </div>
-        </div>
-        <div class="field-group" style="margin-bottom:0">
-          <label class="field-label" data-bm="Kelayakan Pinjaman Disemak?" data-en="Loan Eligibility Checked?">Loan Eligibility Checked?</label>
-          <div class="pill-group">
-            <div class="pill-option">
-              <input type="radio" name="loan_checked" id="loan-yes" value="Yes">
-              <label for="loan-yes" data-bm="Ya" data-en="Yes">Yes</label>
-            </div>
-            <div class="pill-option">
-              <input type="radio" name="loan_checked" id="loan-no" value="No" checked>
-              <label for="loan-no" data-bm="Belum" data-en="No">No</label>
-            </div>
-          </div>
-
-          <div class="field-group" id="amountEligibleWrap" style="display:none;margin-top:14px;margin-bottom:0">
-            <label class="field-label" data-bm="Jumlah Kelayakan (RM)" data-en="Amount Eligible (RM)">Amount Eligible (RM)</label>
-            <input class="field-input" type="number" name="amount_eligible" id="amountEligible"
-                   data-ph-bm="Contoh: 450000" data-ph-en="e.g. 450000" placeholder="e.g. 450000">
-          </div>
-
-          <p class="reassure-note" id="reassureNote"
-             data-bm="Tak apa — kami boleh bantu anda semak kelayakan pinjaman dulu sebelum proceed. 😊"
-             data-en="No worries — we can help you check your loan eligibility first before proceeding. 😊">
-            No worries — we can help you check your loan eligibility first before proceeding. 😊
-          </p>
-        </div>
       </div>
+      <!-- ================= END PROSPECT ================= -->
+
+      <!-- ================= OWNER (rent out / sell) ================= -->
+      <div class="role-block" id="ownerBlock">
+
+        <p class="block-title" data-bm="Hartanah Anda" data-en="Your Property">Your Property</p>
+
+        <div class="field-group">
+          <label class="field-label"><span data-bm="Saya Nak" data-en="I Want To">I Want To</span><span class="req">*</span></label>
+          <div class="pill-group">
+            <div class="pill-option">
+              <input type="radio" name="owner_intent" id="intent-rent" value="rent" checked>
+              <label for="intent-rent" data-bm="Sewakan" data-en="Rent Out">Rent Out</label>
+            </div>
+            <div class="pill-option">
+              <input type="radio" name="owner_intent" id="intent-sale" value="sale">
+              <label for="intent-sale" data-bm="Jual" data-en="Sell">Sell</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="conditional-block visible">
+          <p class="block-title" data-bm="Butiran Unit" data-en="Unit Details">Unit Details</p>
+          <div class="field-group">
+            <label class="field-label"><span data-bm="Nama Projek / Taman" data-en="Project / Property Name">Project / Property Name</span><span class="req">*</span></label>
+            <input data-req="owner" class="field-input" type="text" id="ownProject"
+                   data-ph-bm="Contoh: Residensi Aman, Blok B" data-ph-en="e.g. Residensi Aman, Block B" placeholder="e.g. Residensi Aman, Block B">
+          </div>
+          <div class="field-group">
+            <label class="field-label"><span data-bm="Lokasi" data-en="Location">Location</span><span class="req">*</span></label>
+            <input data-req="owner" class="field-input" type="text" id="ownLocation"
+                   data-ph-bm="Contoh: Seksyen 13, Shah Alam" data-ph-en="e.g. Seksyen 13, Shah Alam" placeholder="e.g. Seksyen 13, Shah Alam">
+          </div>
+          <div class="two">
+            <div class="field-group">
+              <label class="field-label"><span data-bm="Jenis" data-en="Type">Type</span><span class="req">*</span></label>
+              <select data-req="owner" class="field-input" id="ownType">
+                <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                <option data-bm="Landed" data-en="Landed">Landed</option>
+                <option data-bm="High-rise" data-en="High-rise">High-rise</option>
+                <option data-bm="Komersial" data-en="Commercial">Commercial</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" data-bm="Keluasan (kaki persegi)" data-en="Built-up (sqft)">Built-up (sqft)</label>
+              <input class="field-input" type="number" min="0" id="ownSize" data-ph-bm="Contoh: 1000" data-ph-en="e.g. 1000" placeholder="e.g. 1000">
+            </div>
+            <div class="field-group">
+              <label class="field-label" data-bm="Bilik Tidur" data-en="Bedrooms">Bedrooms</label>
+              <select class="field-input" id="ownBeds">
+                <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                <option data-bm="Studio" data-en="Studio">Studio</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" data-bm="Bilik Air" data-en="Bathrooms">Bathrooms</label>
+              <select class="field-input" id="ownBaths">
+                <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                <option>1</option><option>2</option><option>3</option><option>4+</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Owner: rent out -->
+          <div class="sub-block visible" id="ownerRentFields">
+            <p class="block-title" data-bm="Butiran Sewa" data-en="Rental Details">Rental Details</p>
+            <div class="two">
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Harga Sewa (RM/bulan)" data-en="Asking Rent (RM/month)">Asking Rent (RM/month)</span><span class="req">*</span></label>
+                <input data-req="owner-rent" class="field-input" type="number" min="0" id="ownRent" data-ph-bm="Contoh: 1500" data-ph-en="e.g. 1500" placeholder="e.g. 1500">
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Perabot" data-en="Furnishing">Furnishing</span><span class="req">*</span></label>
+                <select data-req="owner-rent" class="field-input" id="ownFurnishing">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option data-bm="Basic" data-en="Basic">Basic</option>
+                  <option data-bm="Partly" data-en="Partly">Partly</option>
+                  <option data-bm="Fully" data-en="Fully">Fully</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Boleh Masuk Mulai" data-en="Available From">Available From</span><span class="req">*</span></label>
+                <input data-req="owner-rent" class="field-input" type="month" id="ownAvailable">
+              </div>
+              <div class="field-group">
+                <label class="field-label" data-bm="Benarkan Haiwan?" data-en="Pets Allowed?">Pets Allowed?</label>
+                <select class="field-input" id="ownPets">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option data-bm="Ya" data-en="Yes">Yes</option>
+                  <option data-bm="Tidak" data-en="No">No</option>
+                  <option data-bm="Bergantung" data-en="Depends">Depends</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner: sell -->
+          <div class="sub-block" id="ownerSaleFields">
+            <p class="block-title" data-bm="Butiran Jualan" data-en="Sale Details">Sale Details</p>
+            <div class="two">
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Harga Jual (RM)" data-en="Asking Price (RM)">Asking Price (RM)</span><span class="req">*</span></label>
+                <input data-req="owner-sale" class="field-input" type="number" min="0" id="ownPrice" data-ph-bm="Contoh: 450000" data-ph-en="e.g. 450000" placeholder="e.g. 450000">
+              </div>
+              <div class="field-group">
+                <label class="field-label" data-bm="Pegangan" data-en="Tenure">Tenure</label>
+                <select class="field-input" id="ownTenure">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option data-bm="Freehold" data-en="Freehold">Freehold</option>
+                  <option data-bm="Leasehold" data-en="Leasehold">Leasehold</option>
+                  <option data-bm="Tak pasti" data-en="Not sure">Not sure</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Status Unit" data-en="Occupancy">Occupancy</span><span class="req">*</span></label>
+                <select data-req="owner-sale" class="field-input" id="ownOccupancy">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option data-bm="Kosong" data-en="Vacant">Vacant</option>
+                  <option data-bm="Ada penyewa" data-en="Tenanted">Tenanted</option>
+                  <option data-bm="Diduduki pemilik" data-en="Owner-occupied">Owner-occupied</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" data-bm="Masih Ada Pinjaman Bank?" data-en="Still Under Bank Loan?">Still Under Bank Loan?</label>
+                <select class="field-input" id="ownLoan">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option data-bm="Ya" data-en="Yes">Yes</option>
+                  <option data-bm="Tidak" data-en="No">No</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="field-hint" data-bm="Gambar unit boleh dihantar terus dalam chat WhatsApp yang sama nanti." data-en="You can send photos of the unit in the same WhatsApp chat afterwards.">You can send photos of the unit in the same WhatsApp chat afterwards.</p>
+      </div>
+      <!-- ================= END OWNER ================= -->
 
       <!-- Additional notes -->
       <div class="field-group">
         <label class="field-label" data-bm="Apa-apa Lagi Kami Perlu Tahu?" data-en="Anything Else We Should Know?">Anything Else We Should Know?</label>
         <textarea class="field-input" name="additional_notes" id="additionalNotes"
-                  data-ph-bm="Pilihan — contoh: bilangan bilik, keperluan khas, dll." data-ph-en="Optional — e.g. number of rooms, special requirements, etc."
-                  placeholder="Optional — e.g. number of rooms, special requirements, etc."></textarea>
+                  data-ph-bm="Pilihan — contoh: keperluan khas, masa sesuai untuk dihubungi, dll." data-ph-en="Optional — e.g. special requirements, best time to contact you, etc."
+                  placeholder="Optional — e.g. special requirements, best time to contact you, etc."></textarea>
       </div>
 
       <button type="submit" class="submit-btn" id="submitBtn" data-bm="Hantar via WhatsApp" data-en="Send via WhatsApp">Send via WhatsApp</button>
@@ -421,7 +526,8 @@
     <div class="success-panel" id="successPanel">
       <div class="icon">✅</div>
       <h3 data-bm="Terima Kasih!" data-en="Thank You!">Thank You!</h3>
-      <p data-bm="Pastikan anda tekan Hantar di WhatsApp. Kami akan balas dalam masa 24 jam dengan pilihan yang sesuai." data-en="Make sure you tap Send in WhatsApp. We'll reply within 24 hours with matching options.">Make sure you tap Send in WhatsApp. We'll reply within 24 hours with matching options.</p>
+      <p id="successProspect" data-bm="Pastikan anda tekan Hantar di WhatsApp. Kami akan balas dalam masa 24 jam dengan pilihan yang sesuai." data-en="Make sure you tap Send in WhatsApp. We'll reply within 24 hours with matching options.">Make sure you tap Send in WhatsApp. We'll reply within 24 hours with matching options.</p>
+      <p id="successOwner" style="display:none" data-bm="Pastikan anda tekan Hantar di WhatsApp. Kami akan balas dalam masa 24 jam untuk bincang langkah seterusnya — jangan lupa kongsi gambar unit dalam chat yang sama." data-en="Make sure you tap Send in WhatsApp. We'll reply within 24 hours to discuss next steps — feel free to share photos of the unit in the same chat.">Make sure you tap Send in WhatsApp. We'll reply within 24 hours to discuss next steps — feel free to share photos of the unit in the same chat.</p>
     </div>
 
   </div>
@@ -442,70 +548,64 @@
 
 <script>
 // ============================================================
-// CONFIG — on submit, the form opens WhatsApp with the prospect's
-// details pre-filled in a message to Hani. The prospect just taps
-// Send. (Replaces the old FormSubmit.co email flow.)
+// CONFIG — on submit, the form opens WhatsApp with the visitor's
+// details pre-filled in a message to Hani. They just tap Send.
+// Two forms: Prospect (rent only) and Owner (rent out / sell).
+// Link straight to the owner form with: request.html?type=owner
+// (add &intent=sale to preselect Sell)
 // ============================================================
 const WA_NUMBER = '60125459182';
 let currentLang = 'en';
 
-// ---- Budget bands (Rent = monthly, Buy = purchase price) ----
-const BUDGET_BANDS = {
-  Rent: ['Under RM1,000', 'RM1,000 - RM1,500', 'RM1,500 - RM2,000', 'RM2,000 - RM3,000', 'RM3,000 - RM5,000', 'Above RM5,000'],
-  Buy:  ['Under RM300,000', 'RM300,000 - RM500,000', 'RM500,000 - RM700,000', 'RM700,000 - RM1,000,000', 'RM1,000,000 - RM2,000,000', 'Above RM2,000,000']
-};
-
-// ---- Budget band population ----
+// ---- Rental budget bands (monthly) ----
+const RENT_BUDGETS = ['Under RM1,000', 'RM1,000 - RM1,500', 'RM1,500 - RM2,000', 'RM2,000 - RM3,000', 'RM3,000 - RM5,000', 'Above RM5,000'];
 const budgetSelect = document.getElementById('budgetRange');
-function populateBudget(kind) {
-  budgetSelect.innerHTML = '';
+(function populateBudget() {
   const blank = document.createElement('option');
   blank.value = '';
-  blank.textContent = currentLang === 'bm' ? '— Pilih —' : '— Select —';
+  blank.textContent = '— Select —';
   blank.setAttribute('data-bm', '— Pilih —');
   blank.setAttribute('data-en', '— Select —');
   budgetSelect.appendChild(blank);
-  BUDGET_BANDS[kind].forEach(band => {
+  RENT_BUDGETS.forEach(band => {
     const opt = document.createElement('option');
     opt.value = band;
     opt.textContent = band;
     opt.setAttribute('data-en', band);
     opt.setAttribute('data-bm', band.replace('Under', 'Bawah').replace('Above', 'Lebih'));
-    if (currentLang === 'bm') opt.textContent = opt.getAttribute('data-bm');
     budgetSelect.appendChild(opt);
   });
-}
-populateBudget('Rent');
+})();
 
-// rent-only fields are compulsory only when Rent is picked (hidden fields can't block sending)
-function setRentRequired(on) {
-  document.querySelectorAll('[data-req-rent]').forEach(el => { el.required = on; });
-}
-setRentRequired(true);
+// ---- Owner / Prospect switching ----
+const checkedVal = name => document.querySelector(`input[name="${name}"]:checked`).value;
+const prospectBlock = document.getElementById('prospectBlock');
+const ownerBlock = document.getElementById('ownerBlock');
+const ownerRentFields = document.getElementById('ownerRentFields');
+const ownerSaleFields = document.getElementById('ownerSaleFields');
 
-// ---- Rent/Buy toggle logic ----
-const rentBlock = document.getElementById('rentBlock');
-const buyBlock = document.getElementById('buyBlock');
-document.querySelectorAll('input[name="looking_to"]').forEach(radio => {
-  radio.addEventListener('change', e => {
-    const isRent = e.target.value === 'Rent';
-    rentBlock.classList.toggle('visible', isRent);
-    buyBlock.classList.toggle('visible', !isRent);
-    populateBudget(isRent ? 'Rent' : 'Buy');
-    setRentRequired(isRent);
+function applyRole() {
+  const role = checkedVal('role');            // prospect | owner
+  const intent = checkedVal('owner_intent');  // rent | sale
+  prospectBlock.classList.toggle('visible', role === 'prospect');
+  ownerBlock.classList.toggle('visible', role === 'owner');
+  ownerRentFields.classList.toggle('visible', intent === 'rent');
+  ownerSaleFields.classList.toggle('visible', intent === 'sale');
+  // only fields on screen are compulsory (hidden fields can't block sending)
+  document.querySelectorAll('[data-req]').forEach(el => {
+    const r = el.dataset.req;
+    el.required = r === role || (role === 'owner' && r === 'owner-' + intent);
   });
-});
+}
+document.querySelectorAll('input[name="role"], input[name="owner_intent"]').forEach(r => r.addEventListener('change', applyRole));
 
-// ---- Loan eligibility conditional ----
-const amountWrap = document.getElementById('amountEligibleWrap');
-const reassureNote = document.getElementById('reassureNote');
-document.querySelectorAll('input[name="loan_checked"]').forEach(radio => {
-  radio.addEventListener('change', e => {
-    const isYes = e.target.value === 'Yes';
-    amountWrap.style.display = isYes ? 'block' : 'none';
-    reassureNote.classList.toggle('visible', !isYes);
-  });
-});
+// preselect from URL, e.g. request.html?type=owner&intent=sale
+(function fromUrl() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('type') === 'owner') document.getElementById('role-owner').checked = true;
+  if (q.get('intent') === 'sale') document.getElementById('intent-sale').checked = true;
+})();
+applyRole();
 
 // ---- Language toggle ----
 function setLang(lang) {
@@ -524,43 +624,45 @@ function setLang(lang) {
 
 // ---- Form submission ----
 const form = document.getElementById('requestForm');
-const submitBtn = document.getElementById('submitBtn');
 const successPanel = document.getElementById('successPanel');
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
 
-  const val = id => (document.getElementById(id).value || '').trim();
-  const checked = name => document.querySelector(`input[name="${name}"]:checked`).value;
   const bm = currentLang === 'bm';
-  const lookingTo = checked('looking_to');
-  const isRent = lookingTo === 'Rent';
-
-  const L = bm
-    ? { hi: 'Hi Hani, saya sedang mencari rumah. Ni profile saya', name: 'Nama', looking: 'Mencari', areas: 'Kawasan',
-        budget: 'Budget', movein: 'Tarikh masuk', work: 'Tempat kerja', intent: 'Tujuan', loan: 'Pinjaman disemak',
-        amount: 'Jumlah layak', notes: 'Nota', rent: 'Sewa', buy: 'Beli' }
-    : { hi: 'Hi Hani, I\'d like to register my interest:', name: 'Name', looking: 'Looking to', areas: 'Area(s)',
-        budget: 'Budget', movein: 'Move-in date', work: 'Workplace', intent: 'Purchase intent', loan: 'Loan checked',
-        amount: 'Amount eligible', notes: 'Notes', rent: 'Rent', buy: 'Buy' };
-
-  const lines = [L.hi, ''];
-  const add = (label, value) => { if (value) lines.push(`*${label}:* ${value}`); }; // *…* = bold in WhatsApp
+  const role = checkedVal('role');
+  const val = id => (document.getElementById(id).value || '').trim();
   // dropdown: send the visible (language-matched) text, skip "— Select —"
   const sel = id => { const s = document.getElementById(id); return s.value ? s.options[s.selectedIndex].textContent.trim() : ''; };
-  const head = t => lines.push('', `*${t}*`);
+  // pill: send the visible label of the checked option
+  const pill = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return document.querySelector(`label[for="${r.id}"]`).textContent.trim(); };
+  const month = v => { if (!v) return ''; const [y, m] = v.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(bm ? 'ms-MY' : 'en-GB', { month: 'short', year: 'numeric' }); };
+  const rm = v => v ? 'RM' + Number(v).toLocaleString('en-MY') : '';
 
-  if (isRent) {
+  const lines = [];
+  const add = (label, value) => { if (value) lines.push(`*${label}:* ${value}`); }; // *…* = bold in WhatsApp
+  const head = t => lines.push('', `*${t}*`);
+  // remove headings that ended up with nothing under them
+  const tidy = () => {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (/^\*.*\*$/.test(lines[i]) && (i === lines.length - 1 || lines[i + 1] === '')) { lines.splice(i - 1, 2); }
+    }
+  };
+  const notesLabel = bm ? 'Nota' : 'Notes';
+
+  if (role === 'prospect') {
     const T = bm
-      ? { p: 'PROFIL', u: 'UNIT PILIHAN', o: 'LAIN-LAIN', nat: 'Warganegara', rel: 'Agama', mar: 'Status', occ: 'Penghuni', occAdults: 'dewasa', occKids: 'kanak-kanak',
-          job: 'Pekerjaan', spouse: 'Pekerjaan pasangan', type: 'Jenis', furn: 'Perabot', bed: 'Bilik tidur', park: 'Parkir', ten: 'Tempoh sewa',
-          pets: 'Haiwan', dep: 'Deposit sedia' }
-      : { p: 'PROFILE', u: 'PREFERRED UNIT', o: 'OTHERS', nat: 'Nationality', rel: 'Religion', mar: 'Marital status', occ: 'Occupants', occAdults: 'adults', occKids: 'kids',
-          job: 'Occupation', spouse: 'Spouse\'s occupation', type: 'Type', furn: 'Furnishing', bed: 'Bedrooms', park: 'Parking', ten: 'Tenancy period',
-          pets: 'Pets', dep: 'Deposit ready' };
-    lines.pop(); // drop blank line; head() adds its own
+      ? { hi: 'Hi Hani, saya sedang mencari rumah sewa. Ni profile saya', p: 'PROFIL', u: 'UNIT PILIHAN', o: 'LAIN-LAIN',
+          name: 'Nama', nat: 'Warganegara', rel: 'Agama', mar: 'Status', occ: 'Penghuni', occAdults: 'dewasa', occKids: 'kanak-kanak',
+          job: 'Pekerjaan', spouse: 'Pekerjaan pasangan', work: 'Tempat kerja', looking: 'Mencari', rent: 'Sewa', areas: 'Kawasan', budget: 'Budget',
+          type: 'Jenis', furn: 'Perabot', bed: 'Bilik tidur', park: 'Parkir', movein: 'Tarikh masuk', ten: 'Tempoh sewa', pets: 'Haiwan', dep: 'Deposit sedia' }
+      : { hi: 'Hi Hani, I\'m looking for a place to rent. Here\'s my profile', p: 'PROFILE', u: 'PREFERRED UNIT', o: 'OTHERS',
+          name: 'Name', nat: 'Nationality', rel: 'Religion', mar: 'Marital status', occ: 'Occupants', occAdults: 'adults', occKids: 'kids',
+          job: 'Occupation', spouse: 'Spouse\'s occupation', work: 'Workplace', looking: 'Looking to', rent: 'Rent', areas: 'Area(s)', budget: 'Budget',
+          type: 'Type', furn: 'Furnishing', bed: 'Bedrooms', park: 'Parking', movein: 'Move-in date', ten: 'Tenancy period', pets: 'Pets', dep: 'Deposit ready' };
+    lines.push(T.hi);
     head(T.p);
-    add(L.name, val('name'));
+    add(T.name, val('name'));
     add(T.nat, sel('nationality'));
     add(T.rel, sel('religion'));
     add(T.mar, sel('marital'));
@@ -568,41 +670,66 @@ form.addEventListener('submit', (e) => {
     add(T.occ, occ);
     add(T.job, val('occupation'));
     add(T.spouse, val('spouseOccupation'));
-    add(L.work, val('workLocation'));
+    add(T.work, val('workLocation'));
     head(T.u);
-    add(L.looking, L.rent);
-    add(L.areas, val('areasOfInterest'));
-    add(L.budget, budgetSelect.value);
+    add(T.looking, T.rent);
+    add(T.areas, val('areasOfInterest'));
+    add(T.budget, sel('budgetRange'));
     add(T.type, sel('propType'));
     add(T.furn, sel('furnishing'));
     add(T.bed, sel('bedrooms'));
     add(T.park, sel('parking'));
     head(T.o);
-    const mi = val('moveInDate'); // yyyy-mm
-    add(L.movein, mi ? new Date(mi + '-01').toLocaleDateString(bm ? 'ms-MY' : 'en-GB', { month: 'short', year: 'numeric' }) : '');
+    add(T.movein, month(val('moveInDate')));
     add(T.ten, sel('tenancy'));
     add(T.pets, sel('pets'));
     add(T.dep, sel('deposit'));
-    // tidy: remove headings that ended up with nothing under them
-    for (let i = lines.length - 1; i >= 0; i--) {
-      if (/^\*.*\*$/.test(lines[i]) && (i === lines.length - 1 || lines[i + 1] === '')) { lines.splice(i - 1, 2); }
-    }
   } else {
-    add(L.name, val('name'));
-    add(L.looking, L.buy);
-    add(L.areas, val('areasOfInterest'));
-    add(L.budget, budgetSelect.value);
-    add(L.intent, checked('purchase_intent'));
-    const loan = checked('loan_checked');
-    add(L.loan, loan);
-    if (loan === 'Yes' && val('amountEligible')) add(L.amount, 'RM' + Number(val('amountEligible')).toLocaleString('en-MY'));
+    const intent = checkedVal('owner_intent');
+    const O = bm
+      ? { hi: 'Hi Hani, saya pemilik rumah dan nak list unit saya', o: 'PEMILIK', p: 'BUTIRAN UNIT', r: 'BUTIRAN SEWA', s: 'BUTIRAN JUALAN',
+          name: 'Nama', want: 'Nak', proj: 'Projek', loc: 'Lokasi', type: 'Jenis', size: 'Keluasan', bed: 'Bilik tidur', bath: 'Bilik air',
+          rent: 'Harga sewa', perMonth: '/bulan', furn: 'Perabot', avail: 'Boleh masuk', pets: 'Haiwan dibenarkan',
+          price: 'Harga jual', tenure: 'Pegangan', occ: 'Status unit', loan: 'Pinjaman bank' }
+      : { hi: 'Hi Hani, I\'m a property owner and would like to list my unit', o: 'OWNER', p: 'UNIT DETAILS', r: 'RENTAL DETAILS', s: 'SALE DETAILS',
+          name: 'Name', want: 'Want to', proj: 'Project', loc: 'Location', type: 'Type', size: 'Built-up', bed: 'Bedrooms', bath: 'Bathrooms',
+          rent: 'Asking rent', perMonth: '/month', furn: 'Furnishing', avail: 'Available from', pets: 'Pets allowed',
+          price: 'Asking price', tenure: 'Tenure', occ: 'Occupancy', loan: 'Under bank loan' };
+    lines.push(O.hi);
+    head(O.o);
+    add(O.name, val('name'));
+    add(O.want, pill('owner_intent'));
+    head(O.p);
+    add(O.proj, val('ownProject'));
+    add(O.loc, val('ownLocation'));
+    add(O.type, sel('ownType'));
+    add(O.size, val('ownSize') && `${Number(val('ownSize')).toLocaleString('en-MY')} sqft`);
+    add(O.bed, sel('ownBeds'));
+    add(O.bath, sel('ownBaths'));
+    if (intent === 'rent') {
+      head(O.r);
+      add(O.rent, val('ownRent') && rm(val('ownRent')) + O.perMonth);
+      add(O.furn, sel('ownFurnishing'));
+      add(O.avail, month(val('ownAvailable')));
+      add(O.pets, sel('ownPets'));
+    } else {
+      head(O.s);
+      add(O.price, rm(val('ownPrice')));
+      add(O.tenure, sel('ownTenure'));
+      add(O.occ, sel('ownOccupancy'));
+      add(O.loan, sel('ownLoan'));
+    }
   }
-  add(L.notes, val('additionalNotes'));
+  tidy();
+  const notes = val('additionalNotes');
+  if (notes) lines.push('', `*${notesLabel}:* ${notes}`);
 
   const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
   const win = window.open(url, '_blank');
   if (!win) window.location.href = url; // fallback if pop-up blocked
 
+  document.getElementById('successProspect').style.display = role === 'prospect' ? '' : 'none';
+  document.getElementById('successOwner').style.display = role === 'owner' ? '' : 'none';
   form.style.display = 'none';
   successPanel.classList.add('visible');
 });
