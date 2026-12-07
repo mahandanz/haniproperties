@@ -425,8 +425,8 @@
 
       <div class="row2">
         <div class="field">
-          <label>Interest / profit rate (% p.a.) <span class="val" id="rateVal">3.80%</span></label>
-          <input type="range" id="rate" min="2" max="7" step="0.05" value="3.8">
+          <label>Interest / profit rate (% p.a.) <span class="val" id="rateVal">4.22%</span></label>
+          <input type="range" id="rate" min="2" max="7" step="0.01" value="4.22">
         </div>
         <div class="field">
           <label>Loan tenure (years) <span class="val" id="tenureVal">35</span></label>
@@ -436,9 +436,9 @@
       </div>
 
       <div class="field" id="bankRatesField" style="margin-bottom:6px;">
-        <label>Latest bank rates (tap to apply) <span class="updated-badge" id="ratesUpdatedBadge">Updated 20 Jul 2026</span></label>
+        <label>Latest bank rates (tap to apply) <span class="updated-badge" id="ratesUpdatedBadge">Checked 7 Dec 2026</span></label>
         <div class="bank-rates" id="bankRates">
-          <button data-rate="4.22">Public Bank<span>4.22%</span></button>
+          <button data-rate="4.22" class="active">Public Bank<span>4.22%</span></button>
           <button data-rate="4.10">RHB<span>4.10%</span></button>
           <button data-rate="4.11">Alliance<span>4.11%</span></button>
           <button data-rate="4.20">SC<span>4.20%</span></button>
@@ -447,7 +447,7 @@
           <button data-rate="4.50">AmBank<span>4.50%</span></button>
           <button data-rate="4.75">Hong Leong<span>4.75%</span></button>
         </div>
-        <div class="bank-rates-note">Indicative best-available headline rates, last checked 20 Jul 2026 (source: RinggitPlus). Actual offer depends on buyer profile — always verify with the bank.</div>
+        <div class="bank-rates-note">Indicative best-available headline rates, last checked 7 Dec 2026 (source: RinggitPlus). Actual offer depends on buyer profile — always verify with the bank.</div>
       </div>
 
       <div class="field" id="lppsaInfoField" style="display:none;margin-bottom:6px;">
@@ -487,8 +487,8 @@
 
       <div class="hero-num">
         <div class="label">Estimated monthly installment</div>
-        <div class="amt" id="monthlyOut">RM 3,146</div>
-        <div class="sub" id="loanSub">Loan amount RM 630,000 · 35 years · 3.80% p.a.</div>
+        <div class="amt" id="monthlyOut">RM 3,000</div>
+        <div class="sub" id="loanSub">Loan amount RM 630,000 · 35 years · 4.22% p.a.</div>
       </div>
 
       <div class="stat-line"><span class="k">Down payment</span><span class="v" id="downOut">RM 70,000</span></div>
@@ -636,7 +636,7 @@
       </div>
       <div class="field">
         <label>Cash set aside for buying (RM, optional)</label>
-        <input type="text" inputmode="decimal" autocomplete="off" id="rdFund" value="10000" placeholder="0 if none" min="0" step="1000">
+        <input type="text" inputmode="decimal" autocomplete="off" id="rdFund" value="40000" placeholder="0 if none" min="0" step="1000">
         <div class="bank-rates-note">Money saved specifically for the down payment and fees. This is the only cash used for the purchase.</div>
       </div>
       <div class="field">
@@ -646,11 +646,12 @@
       </div>
 
       <div class="field" style="margin-top:20px;">
-        <label>Personal insurance in place?</label>
+        <label>Does every earner have their own insurance?</label>
         <div class="seg" id="rdMedSeg">
           <button data-v="own" class="active">Yes</button>
           <button data-v="none">No</button>
         </div>
+        <div class="bank-rates-note">Your own medical card, life or critical illness cover, not only employer cover (that ends with the job). If one earner has none, answer No.</div>
       </div>
       <div class="field">
         <label>Is your household income mostly fixed?</label>
@@ -679,7 +680,7 @@
         <div class="bank-rates-note" id="rdMarginNote"></div>
       </div>
       <div class="row3">
-        <div class="field"><label>Rate (% p.a.)</label><input type="text" inputmode="decimal" autocomplete="off" id="rdRate" value="4.2" min="0" step="0.05"></div>
+        <div class="field"><label>Rate (% p.a.)</label><input type="text" inputmode="decimal" autocomplete="off" id="rdRate" value="4.22" min="0" step="0.05"></div>
         <div class="field"><label>Rate rise buffer (%)</label><input type="text" inputmode="decimal" autocomplete="off" id="rdStress" value="1.5" min="0" step="0.25"></div>
         <div class="field"><label>Tenure (years)</label><input type="text" inputmode="decimal" autocomplete="off" id="rdTenure" value="35" min="5" max="40" step="1"></div>
       </div>
@@ -740,7 +741,7 @@
     </div>
   </div>
 
-  <div class="disclaimer">This is an honest self health check for discussion purposes only, not bank approval or financial advice. It answers one question: can your household comfortably carry this home? Affordability thresholds are common rules of thumb: loan repayments under 40% of household income healthy and 40–60% tight; keeping 20% or more of income after all payments healthy and 10–20% tight. The instalment is tested at your rate plus the rate rise buffer. The safety net target is 6 months of all monthly outgoings, plus 3 months without personal insurance (medical, life or critical illness) and plus 3 months if household income varies (commission, contract or self-employed), since savings then have to absorb more. For couples, "if one income stops" assumes the higher income stops; savings that last 12 months or more on one income count as healthy. Auto loan amount: 100% for homes up to RM500,000 and 90% above for a 1st or 2nd housing loan. Actual margin depends on the bank. Upfront costs use the same stamp duty, first-time buyer exemption (where selected) and SPA legal fee estimates as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. Emergency savings are never used for the purchase; only the cash set aside for buying is. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower, usually paid after the SPA is signed. Loan legal fees, MRTA/MLTA (usually financed into the loan) and bank processing fees are not included.</div>
+  <div class="disclaimer">This is an honest self health check for discussion purposes only, not bank approval or financial advice. It answers one question: can your household comfortably carry this home? Affordability thresholds are common rules of thumb: loan repayments under 40% of household income healthy and 40–60% tight; keeping 20% or more of income after all payments healthy and 10–20% tight. The instalment is tested at your rate plus the rate rise buffer. The safety net target is 6 months of all monthly outgoings, plus 3 months without personal insurance (medical, life or critical illness) and plus 3 months if household income varies (commission, contract or self-employed), since savings then have to absorb more. For couples, "if one income stops" assumes the higher income stops; savings that last 12 months or more on one income count as healthy. Auto loan amount: 90%, the usual bank margin for a 1st or 2nd housing loan; 100% financing is only available through specific schemes or packages, so choose it only if you qualify. Actual margin depends on the bank. Upfront costs use the same stamp duty, first-home relief (where selected) and SPA legal fee estimates (Solicitors' Remuneration Order 2023 scale) as the Home Loan tab, assume a Malaysian buyer, and add an estimated RM3,000 for valuation, disbursements and moving. Emergency savings are never used for the purchase; only the cash set aside for buying is. The EPF refund uses EPF's housing withdrawal rule: (price − loan) + 10% of price, or your Akaun Sejahtera balance, whichever is lower, usually paid after the SPA is signed. Loan legal fees, MRTA/MLTA (usually financed into the loan) and bank processing fees are not included.</div>
   </div>
   <!-- ============ /READY TO BUY TAB ============ -->
 
@@ -837,7 +838,7 @@ document.querySelectorAll('#mainTabs button').forEach(btn => {
 let state = {
   price: 700000,
   margin: 90,
-  rate: 3.8,
+  rate: 4.22,
   tenure: 35,
   status: 'citizen',
   firstTime: true,
@@ -938,17 +939,44 @@ function motStampDuty(price, foreignFlat){
   return d;
 }
 
+// SPA legal fee scale, Solicitors' Remuneration Order 2023 (in force 15 Jul 2023):
+// 1.25% on the first RM500,000 (min RM500), 1% on the next RM7,000,000,
+// excess above RM7.5M negotiable but capped at 1% (1% used here as the ceiling).
+// Lawyers may discount up to 25%; the full scale is shown.
 function legalFeeSPA(price){
-  let d = 0;
-  let p = price;
-  const tiers = [ [500000,0.01], [500000,0.008], [2000000,0.007], [2000000,0.006], [2500000,0.005], [Infinity,0.004] ];
-  for(const [band, rate] of tiers){
-    if(p <= 0) break;
-    const chunk = Math.min(p, band);
-    d += chunk * rate;
-    p -= chunk;
+  if(price <= 0) return 0;
+  const first = Math.min(price, 500000) * 0.0125;
+  const rest = Math.max(0, price - 500000) * 0.01;
+  return Math.max(first + rest, 500);
+}
+
+// First-home stamp duty relief (Malaysian first-time buyers, own residence).
+// Until 31 Dec 2026 (Budget 2026): 100% on MOT + loan agreement for homes up to RM500,000 only.
+// 1 Jan 2027 - 31 Dec 2030 (Budget 2027, SPA signing date): 100% up to RM500,000;
+//   RM500,001-RM750,000: first RM500,000 fully exempt, 50% off the remainder, on both
+//   the transfer (MOT) and the loan agreement. Nothing above RM750,000.
+// The rule set follows today's date, so the page switches over by itself on 1 Jan 2027.
+function firstHomeRelief(price, loan){
+  const today = new Date();
+  const y2027 = today >= new Date(2027, 0, 1);
+  const ended = today > new Date(2030, 11, 31, 23, 59, 59);
+  const motFull = motStampDuty(price, false), loanFull = loan * 0.005;
+  const none = {mot: motFull, loanDuty: loanFull, tag: ''};
+  if(ended || price <= 0) return none;
+  if(price <= 500000) return {mot: 0, loanDuty: 0, tag: 'exempt'};
+  if(y2027 && price <= 750000){
+    const motOn500 = motStampDuty(500000, false);
+    const mot = (motFull - motOn500) * 0.5;               // 50% off the duty above RM500k
+    const share500 = 500000 / price;                      // loan split in proportion to price (estimate)
+    const loanDuty = loanFull * (1 - share500) * 0.5;
+    return {mot, loanDuty, tag: 'partial'};
   }
-  return Math.max(d, 500);
+  return none;
+}
+function reliefRuleText(){
+  return new Date() >= new Date(2027, 0, 1)
+    ? 'Budget 2027 first-home relief (SPAs signed 1 Jan 2027 to 31 Dec 2030): full stamp duty exemption on the transfer and loan agreement for homes up to RM500,000; for homes from RM500,001 to RM750,000 the first RM500,000 is fully exempt and the rest gets 50% off. The loan-agreement split above RM500,000 is an estimate. No relief above RM750,000.'
+    : 'Budget 2026 first-home relief (until 31 Dec 2026): full stamp duty exemption on the transfer and loan agreement for homes up to RM500,000; no relief above RM500,000. From 1 Jan 2027 (SPA signing date) Budget 2027 extends partial relief to homes up to RM750,000, and this calculator will switch to it automatically.';
 }
 
 function calc(){
@@ -974,18 +1002,11 @@ function calc(){
   let loanDuty = loan * 0.005;
 
   let exemptNote = '';
-  const eligibleExemption = firstTime && status !== 'foreign';
-  let motExempted = 0, loanExempted = 0;
-
-  if(eligibleExemption && price <= 500000){
-    motExempted = motDuty; motDuty = 0;
-    loanExempted = loanDuty; loanDuty = 0;
-    exemptNote = 'exempt';
-  } else if(eligibleExemption && price <= 1000000){
-    const dutyOn500k = motStampDuty(500000, false);
-    motExempted = dutyOn500k;
-    motDuty = motDuty - dutyOn500k;
-    exemptNote = 'partial';
+  // Relief is for Malaysian citizens buying their first home
+  const eligibleExemption = firstTime && status === 'citizen';
+  if(eligibleExemption){
+    const r = firstHomeRelief(price, loan);
+    motDuty = r.mot; loanDuty = r.loanDuty; exemptNote = r.tag;
   }
 
   const legalFee = legalFeeSPA(price);
@@ -995,7 +1016,7 @@ function calc(){
 
   let rows = '';
   rows += `<tr><td>MOT stamp duty (transfer)${exemptNote==='exempt' ? '<span class="tag-exempt">Exempted</span>' : exemptNote==='partial' ? '<span class="tag-exempt">Partial exemption</span>' : ''}</td><td style="text-align:right;">${fmt(motDuty)}</td></tr>`;
-  rows += `<tr><td>Loan agreement stamp duty (0.5%)${eligibleExemption && price<=500000 ? '<span class="tag-exempt">Exempted</span>' : ''}</td><td style="text-align:right;">${fmt(loanDuty)}</td></tr>`;
+  rows += `<tr><td>Loan agreement stamp duty (0.5%)${exemptNote==='exempt' ? '<span class="tag-exempt">Exempted</span>' : exemptNote==='partial' ? '<span class="tag-exempt">Partial exemption</span>' : ''}</td><td style="text-align:right;">${fmt(loanDuty)}</td></tr>`;
   rows += `<tr><td>Legal fees — Sale & Purchase Agreement</td><td style="text-align:right;">${fmt(legalFee)}</td></tr>`;
   if(other > 0){
     rows += `<tr><td>Other costs (valuation, disbursements)</td><td style="text-align:right;">${fmt(other)}</td></tr>`;
@@ -1007,7 +1028,7 @@ function calc(){
 
   let statusLabel = status === 'citizen' ? 'Malaysian citizen' : status === 'pr' ? 'Permanent Resident' : 'Foreign buyer';
   $('disclaimerText').innerHTML =
-    `Figures are estimates for discussion purposes only, based on the Stamp Act 1949 tiered MOT schedule (1%/2%/3%/4%), a flat 8% MOT rate for non-PR foreign buyers under the Finance Act 2025 (effective 1 Jan 2026), 0.5% loan agreement stamp duty, and the standard SPA legal fee scale. The Budget 2026 first-time buyer exemption (100% on properties ≤ RM500,000, extended to 31 Dec 2027) is applied where selected; the partial-exemption treatment shown for the RM500,001–RM1,000,000 band is an estimate — confirm exact eligibility and amount with your conveyancing lawyer or LHDN. MRTA/MLTA insurance, valuation fees beyond your input, and bank processing fees are not included. Buyer status selected: ${statusLabel}${firstTime ? ', first-time buyer' : ''}.` +
+    `Figures are estimates for discussion purposes only, based on the Stamp Act 1949 tiered MOT schedule (1%/2%/3%/4%), a flat 8% MOT rate for non-PR foreign buyers under the Finance Act 2025 (effective 1 Jan 2026), and 0.5% loan agreement stamp duty. ${reliefRuleText()} Relief is applied only for a Malaysian first-time buyer where selected — confirm exact eligibility and amount with your conveyancing lawyer or LHDN. SPA legal fees follow the Solicitors' Remuneration Order 2023 scale (1.25% on the first RM500,000, 1% on the next RM7,000,000, minimum RM500), before any discount your lawyer may give. MRTA/MLTA insurance, valuation fees beyond your input, and bank processing fees are not included. Buyer status selected: ${statusLabel}${firstTime ? ', first-time buyer' : ''}.` +
     (state.financeType === 'lppsa'
       ? ` Financing type: LPPSA (Public Sector Home Financing Board) at a fixed 4% p.a. profit rate on a monthly reducing balance — available only to confirmed or pensionable Malaysian public-sector employees, subject to LPPSA's own affordability assessment (installment generally ≤60% of basic salary + fixed allowances, total debt ≤80% of net income) and financing limit (up to RM1,000,000 for a single applicant, RM1,500,000 for joint civil-servant applicants). Actual approved margin, amount, and tenure depend on LPPSA's assessment — confirm directly via LPPSA's official portal.`
       : '');
@@ -1210,8 +1231,10 @@ const RD_COL = {good:'var(--good)', warn:'#D9A520', bad:'var(--bad)'};
 
 function rdAutoMargin(price, d){
   // Banks set the margin by how many housing loans you have, not by why you buy.
+  // 90% is the normal bank margin for a 1st or 2nd housing loan. 100% needs a
+  // special scheme, so the user has to choose it on purpose.
   if(d.mode === 'inv' && d.loanNo === '3') return 70;
-  return price <= 500000 ? 100 : 90;
+  return 90;
 }
 function rdPmt(loan, rate, years){
   const r = rate / 1200, n = years * 12;
@@ -1225,10 +1248,8 @@ function rdCalc(price, d){
   const loan = price * margin / 100, down = price - loan;
   const inst = rdPmt(loan, d.rate + d.stress, d.tenure);   // stress-tested
   const inst0 = rdPmt(loan, d.rate, d.tenure);             // at today's rate
-  const firstOK = d.first;
   let mot = motStampDuty(price, false), loanDuty = loan * 0.005, ex = '';
-  if(firstOK && price <= 500000){ mot = 0; loanDuty = 0; ex = 'exempt'; }
-  else if(firstOK && price <= 1000000){ mot -= motStampDuty(500000, false); ex = 'partial'; }
+  if(d.first){ const r = firstHomeRelief(price, loan); mot = r.mot; loanDuty = r.loanDuty; ex = r.tag; }
   const legal = price > 0 ? legalFeeSPA(price) : 0, misc = price > 0 ? RD_MISC : 0;
   const fees = mot + loanDuty + legal + misc, up = down + fees;
 
@@ -1289,8 +1310,8 @@ function rdCalc(price, d){
     buffer, meds, target, runway, runwayRent, couple, oneInc, oneShort, oneRunway, s, afford, resil};
 }
 function allOwnNote(meds){
-  return meds.every(m => m === 'own') ? 'With your own insurance, a hospital bill or illness won\'t drain your savings.'
-    : meds.includes('none') ? 'Without your own insurance, a hospital bill or illness would come out of your savings, so your savings target goes up to 9 months.'
+  return meds.every(m => m === 'own') ? 'With every earner insured, a hospital bill or illness won\'t drain your savings.'
+    : meds.includes('none') ? 'If an earner has no insurance of their own, a hospital bill or illness would come out of your savings, so your savings target goes up by 3 months.'
     : 'Employer cover ends with the job. Without your own card, your savings target goes up to 9 months.';
 }
 function rdMax(d, ok){
@@ -1313,8 +1334,8 @@ function calcReady(){
     ? 'Food, bills, transport, family, and your current rent if you rent where you live.'
     : "Food, bills, transport, family. Leave out rent if you'll stop renting after you buy.";
   $('rdMarginNote').textContent = inv
-    ? 'Auto: same as buying to live in (100% up to RM500,000, 90% above), or 70% from your 3rd housing loan. Pick a fixed % if your bank offers something different.'
-    : 'Auto: homes up to RM500,000 usually get a 100% loan (no down payment), above that 90%. You still pay the fees. Pick a fixed % if your bank offers something different.';
+    ? 'Auto: 90%, the usual bank loan, or 70% from your 3rd housing loan. Pick a fixed % if your bank offers something different.'
+    : 'Auto: 90%, the usual bank loan, so you pay a 10% down payment plus fees. Choose 100% only if you qualify for a 100% financing scheme or package.';
 
   const NAMES = {1:'Not yet', 2:'Almost there', 3:'Ready'};
   if(!d.inc){
@@ -1465,7 +1486,7 @@ function calcReady(){
   const ur = (l, v) => `<tr><td>${l}</td><td style="text-align:right;">${fmt(v)}</td></tr>`;
   $('rdUpfront').innerHTML = ur(`Down payment (${100 - c.margin}%${d.margin === 'auto' ? ', ' + c.margin + '% loan' : ''})`, c.down)
     + ur('MOT stamp duty (transfer)' + tag, c.mot)
-    + ur('Loan agreement stamp duty (0.5%)' + (c.ex === 'exempt' ? '<span class="tag-exempt">Exempted</span>' : ''), c.loanDuty)
+    + ur('Loan agreement stamp duty (0.5%)' + tag, c.loanDuty)
     + ur('Legal fees — Sale &amp; Purchase Agreement', c.legal)
     + ur('Valuation, disbursements, moving (est.)', c.misc)
     + `<tr class="total"><td>Cash needed upfront</td><td style="text-align:right;">${fmt(c.up)}</td></tr>`
