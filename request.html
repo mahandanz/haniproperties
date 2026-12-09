@@ -110,6 +110,8 @@
     .role-block.visible{display:block}
     .sub-block{display:none}
     .sub-block.visible{display:block}
+    .two > .foreign-only{display:none}
+    .two > .foreign-only.visible{display:block}
     .sub-block .block-title{margin-top:8px;padding-top:14px;border-top:1px solid #e3ddd0}
     .conditional-block .sub-block .two:last-child > .field-group:nth-last-child(-n+2){margin-bottom:0}
 
@@ -305,8 +307,8 @@
             <label class="field-label"><span data-bm="Warganegara" data-en="Nationality">Nationality</span><span class="req">*</span></label>
             <select data-req="prospect" class="field-input" id="nationality">
               <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
-              <option data-bm="Malaysia" data-en="Malaysian">Malaysian</option>
-              <option data-bm="Bukan Malaysia" data-en="Non-Malaysian">Non-Malaysian</option>
+              <option value="MY" data-bm="Malaysia" data-en="Malaysian">Malaysian</option>
+              <option value="NON" data-bm="Bukan Malaysia" data-en="Non-Malaysian">Non-Malaysian</option>
             </select>
           </div>
           <div class="field-group">
@@ -316,6 +318,28 @@
               <option data-bm="Islam" data-en="Muslim">Muslim</option>
               <option data-bm="Bukan Islam" data-en="Non-Muslim">Non-Muslim</option>
             </select>
+          </div>
+          <!-- Non-Malaysian only -->
+          <div class="field-group foreign-only" style="grid-column:1/-1">
+            <label class="field-label"><span data-bm="Negara Asal" data-en="Country">Country</span><span class="req">*</span></label>
+            <input class="field-input" type="text" id="natCountry" data-ph-bm="Contoh: Jepun" data-ph-en="e.g. Japan" placeholder="e.g. Japan">
+          </div>
+          <div class="field-group foreign-only">
+            <label class="field-label" data-bm="Jenis Pas" data-en="Pass Type">Pass Type</label>
+            <select class="field-input" id="passType">
+              <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+              <option data-bm="Employment Pass" data-en="Employment Pass">Employment Pass</option>
+              <option data-bm="Dependant Pass" data-en="Dependant Pass">Dependant Pass</option>
+              <option data-bm="Pas Pelajar" data-en="Student Pass">Student Pass</option>
+              <option data-bm="Permit Kerja" data-en="Work Permit">Work Permit</option>
+              <option data-bm="Penduduk Tetap (PR)" data-en="Permanent Resident (PR)">Permanent Resident (PR)</option>
+              <option data-bm="MM2H" data-en="MM2H">MM2H</option>
+              <option data-bm="Lain-lain" data-en="Other">Other</option>
+            </select>
+          </div>
+          <div class="field-group foreign-only">
+            <label class="field-label" data-bm="Pas Sah Hingga" data-en="Pass Valid Until">Pass Valid Until</label>
+            <input class="field-input" type="month" id="passValid">
           </div>
           <div class="field-group" style="grid-column:1/-1">
             <label class="field-label"><span data-bm="Status Kahwin" data-en="Marital Status">Marital Status</span><span class="req">*</span></label>
@@ -766,8 +790,19 @@ function applyRole(fromClick) {
   const qs = q.toString();
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
 
+  applyNationality();
+
   if (fromClick) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+// ---- Non-Malaysian → ask country, pass type, pass validity ----
+function applyNationality() {
+  const foreign = document.getElementById('nationality').value === 'NON';
+  document.querySelectorAll('.foreign-only').forEach(el => el.classList.toggle('visible', foreign));
+  const cur = current();
+  document.getElementById('natCountry').required = foreign && !!cur && cur.role === 'prospect';
+}
+document.getElementById('nationality').addEventListener('change', applyNationality);
 document.querySelectorAll('input[name="choice"]').forEach(r => r.addEventListener('change', () => applyRole(true)));
 
 // preselect from URL, e.g. request.html?type=owner&intent=sale (old links still work)
@@ -830,17 +865,22 @@ form.addEventListener('submit', (e) => {
   if (role === 'prospect') {
     const T = bm
       ? { hi: 'Hi Hani, saya sedang mencari rumah sewa. Ni profile saya', p: 'PROFIL', u: 'UNIT PILIHAN', o: 'LAIN-LAIN',
-          name: 'Nama', nat: 'Warganegara', rel: 'Agama', mar: 'Status', occ: 'Penghuni', occAdults: 'dewasa', occKids: 'kanak-kanak',
+          name: 'Nama', nat: 'Warganegara', from: 'Negara asal', pass: 'Jenis pas', passExp: 'Pas sah hingga', rel: 'Agama', mar: 'Status', occ: 'Penghuni', occAdults: 'dewasa', occKids: 'kanak-kanak',
           job: 'Pekerjaan', spouse: 'Pekerjaan pasangan', work: 'Tempat kerja', looking: 'Mencari', rent: 'Sewa', areas: 'Kawasan', budget: 'Budget',
           type: 'Jenis', furn: 'Perabot', bed: 'Bilik tidur', park: 'Parkir', movein: 'Tarikh masuk', ten: 'Tempoh sewa', pets: 'Haiwan', dep: 'Deposit sedia' }
       : { hi: 'Hi Hani, I\'m looking for a place to rent. Here\'s my profile', p: 'PROFILE', u: 'PREFERRED UNIT', o: 'OTHERS',
-          name: 'Name', nat: 'Nationality', rel: 'Religion', mar: 'Marital status', occ: 'Occupants', occAdults: 'adults', occKids: 'kids',
+          name: 'Name', nat: 'Nationality', from: 'Country', pass: 'Pass type', passExp: 'Pass valid until', rel: 'Religion', mar: 'Marital status', occ: 'Occupants', occAdults: 'adults', occKids: 'kids',
           job: 'Occupation', spouse: 'Spouse\'s occupation', work: 'Workplace', looking: 'Looking to', rent: 'Rent', areas: 'Area(s)', budget: 'Budget',
           type: 'Type', furn: 'Furnishing', bed: 'Bedrooms', park: 'Parking', movein: 'Move-in date', ten: 'Tenancy period', pets: 'Pets', dep: 'Deposit ready' };
     lines.push(T.hi);
     head(T.p);
     add(T.name, val('name'));
     add(T.nat, sel('nationality'));
+    if (val('nationality') === 'NON') {
+      add(T.from, val('natCountry'));
+      add(T.pass, sel('passType'));
+      add(T.passExp, month(val('passValid')));
+    }
     add(T.rel, sel('religion'));
     add(T.mar, sel('marital'));
     const occ = [sel('adults') && `${sel('adults')} ${T.occAdults}`, sel('kids') && `${sel('kids')} ${T.occKids}`].filter(Boolean).join(', ');
