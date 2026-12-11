@@ -494,6 +494,16 @@
                 <option data-bm="Tidak" data-en="No">No</option>
               </select>
             </div>
+            <div class="field-group" style="grid-column:1/-1">
+              <label class="field-label" data-bm="Berminat Unit Lelong?" data-en="Interested in Auction (Lelong) Units?">Interested in Auction (Lelong) Units?</label>
+              <select class="field-input" id="buyLelong">
+                <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                <option value="yes" data-bm="Ya, lelong sahaja" data-en="Yes, lelong only">Yes, lelong only</option>
+                <option value="both" data-bm="Terbuka untuk lelong & subsale" data-en="Open to lelong & subsale">Open to lelong & subsale</option>
+                <option value="no" data-bm="Tidak, subsale sahaja" data-en="No, subsale only">No, subsale only</option>
+              </select>
+              <p class="field-hint" data-bm="Tak pernah beli lelong? Jangan risau, Hani & team guide step by step." data-en="Never bought at auction? No worries, Hani & team will guide you step by step.">Never bought at auction? No worries, Hani & team will guide you step by step.</p>
+            </div>
           </div>
 
           <p class="block-title" data-bm="Spesifikasi Unit Pilihan" data-en="Preferred Unit Specs">Preferred Unit Specs</p>
@@ -707,6 +717,7 @@
 // Direct links (card preselected, form already open):
 //   request.html?type=rent      → Rent a Home
 //   request.html?type=buy       → Buy a Home
+//   request.html?type=buy&lelong=1 → Buy a Home, "Yes, lelong only" preselected
 //   request.html?type=owner     → Let (rent out)  (also ?type=rentout)
 //   request.html?type=owner&intent=sale → Sell (also ?type=sell)
 // ============================================================
@@ -815,6 +826,11 @@ document.querySelectorAll('input[name="choice"]').forEach(r => r.addEventListene
   else if (type === 'sell') pick = 'sell';
   else if (type === 'rentout') pick = 'rentout';
   else if (type === 'owner') pick = sale ? 'sell' : 'rentout';
+  // request.html?type=buy&lelong=1 → Buy form with "Yes, lelong only" preselected
+  if (q.get('lelong') === '1') {
+    if (!pick) pick = 'buy';
+    document.getElementById('buyLelong').value = 'yes';
+  }
   if (pick) document.getElementById('choice-' + pick).checked = true;
 })();
 applyRole(false);
@@ -904,11 +920,11 @@ form.addEventListener('submit', (e) => {
   } else if (role === 'buyer') {
     const B = bm
       ? { hi: 'Hi Hani, saya nak beli rumah. Ni butiran saya', p: 'PROFIL', u: 'UNIT PILIHAN',
-          name: 'Nama', purpose: 'Tujuan', first: 'Rumah pertama',
+          name: 'Nama', purpose: 'Tujuan', first: 'Rumah pertama', lelong: 'Lelong',
           areas: 'Kawasan', budget: 'Budget', type: 'Jenis',
           bed: 'Bilik tidur', tenure: 'Pegangan', when: 'Bila nak beli' }
       : { hi: 'Hi Hani, I\'m looking to buy a property. Here are my details', p: 'PROFILE', u: 'PREFERRED UNIT',
-          name: 'Name', purpose: 'Purpose', first: 'First home',
+          name: 'Name', purpose: 'Purpose', first: 'First home', lelong: 'Lelong (auction)',
           areas: 'Area(s)', budget: 'Budget', type: 'Type',
           bed: 'Bedrooms', tenure: 'Tenure', when: 'When to buy' };
     lines.push(B.hi);
@@ -916,6 +932,7 @@ form.addEventListener('submit', (e) => {
     add(B.name, val('name'));
     add(B.purpose, sel('buyPurpose'));
     add(B.first, sel('buyFirst'));
+    add(B.lelong, sel('buyLelong'));
     head(B.u);
     add(B.areas, val('buyAreas'));
     add(B.budget, sel('buyBudget'));
