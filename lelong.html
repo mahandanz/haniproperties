@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lelong Property Auctions in Klang Valley | Hani Properties</title>
+  <meta name="description" content="Bank auction (lelong) houses and condos in Selangor, KL &amp; Negeri Sembilan. Reserve price, estimated market value, discount and auction date for each unit. WhatsApp Hani for the POS." />
+  <link rel="canonical" href="https://haniproperties.com/lelong.html" />
+  <meta property="og:title" content="Lelong Property Auctions | Hani Properties" />
+  <meta property="og:description" content="Auction units below market value, nearest auction date first." />
+  <meta property="og:url" content="https://haniproperties.com/lelong.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://haniproperties.com/og-cover.jpg" />
+  <meta property="og:locale" content="en_MY" />
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;900&family=Lora:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:#faf9f6;color:#1c1c18;-webkit-font-smoothing:antialiased}
+
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(253,250,245,.94);backdrop-filter:blur(14px);border-bottom:1px solid #e3ddd0}
+    .brand{font-family:'DM Sans',sans-serif;font-weight:900;font-size:18px;color:#00a656;text-decoration:none;letter-spacing:.01em;text-transform:uppercase}
+    .brand span{color:#1c1c18}
+    .nav-links{display:flex;gap:6px;align-items:center}
+    .nav-links a{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#7a7268;padding:6px 12px;border-radius:20px;transition:all .18s}
+    .nav-links a:hover{color:#1c1c18;background:#f6f1e7}
+    .nav-links a.cta-nav{background:#1B4D35;color:#fff;padding:7px 16px}
+    .nav-links a.cta-nav:hover{background:#163f2b}
+
+    .hero{background:#1B4D35;padding:28px max(20px,calc((100% - 1060px)/2)) 26px;text-align:left;margin-top:58px}
+    .hero-eyebrow{display:inline-block;background:rgba(255,255,255,.12);color:#00BE63;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:50px;margin-bottom:10px}
+    .hero h1{font-family:'Lora',serif;color:#fff;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-bottom:8px}
+    .hero-desc{color:rgba(255,255,255,.7);font-size:.95rem;max-width:none;margin:0;line-height:1.6}
+    #hero-summary-stat{margin-top:8px;font-size:.82rem;line-height:1.55;color:rgba(255,255,255,.6)}
+    @media(max-width:600px){#hero-summary-stat{font-size:.76rem;line-height:1.5}}
+    .hero-stamp{display:inline-block;color:rgba(255,255,255,.7);font-size:.78rem;margin:10px 18px 0 0}
+    .hero-guide-link{display:inline-block;width:fit-content;margin:10px 18px 0 0;font-size:.82rem;font-weight:600;color:#00BE63;text-decoration:none;border-bottom:1px solid rgba(0,190,99,.4);padding-bottom:1px;transition:color .15s,border-color .15s}
+    .hero-guide-link:hover{color:#4ddb93;border-color:#4ddb93}
+    .hero-noreg{color:#fff;font-size:.86rem;font-weight:600;margin-top:10px}
+    #listings{scroll-margin-top:72px}
+    .btn-outline-light{display:inline-block;margin:10px 0 0 8px;border:1.5px solid rgba(255,255,255,.55);color:#fff;padding:11px 24px;border-radius:8px;font-weight:700;font-size:.95rem;text-decoration:none;transition:background .15s}
+    .btn-outline-light:hover{background:rgba(255,255,255,.1)}
+
+    .breadcrumb{background:#fff;padding:10px 28px;border-bottom:1px solid #e3ddd0}
+    .breadcrumb-inner{max-width:1060px;margin:0 auto;font-size:12px;color:#7a7268}
+    .breadcrumb-inner a{color:#1B4D35;text-decoration:none}
+    .breadcrumb-inner a:hover{text-decoration:underline}
+    .breadcrumb-inner span{margin:0 6px}
+
+    .main{max-width:1060px;margin:0 auto;padding:40px 24px 64px}
+
+    .tabs{display:flex;gap:4px;margin-bottom:28px;background:#f0ede8;padding:4px;border-radius:12px;width:fit-content}
+    .tab-btn{font-size:13px;font-weight:600;padding:8px 20px;border-radius:9px;border:none;background:transparent;color:#7a7268;cursor:pointer;transition:all .18s}
+    .tab-btn.active{background:#fff;color:#1c1c18;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+    .section-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a7268;margin:32px 0 14px;padding-bottom:8px;border-bottom:1px solid #e3ddd0}
+    .section-label:first-of-type{margin-top:0}
+
+    /*ROWS_CSS_START*/
+    /* Unit list: one text row per unit (no photos); tap a row for details + WhatsApp.
+       Written by build_static_listings.py (ROWS_CSS) -- edit it there. */
+    .list-hint{font-size:12.5px;color:#7a7268;margin:0 0 10px}
+    .listing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));align-items:start;gap:10px;margin-bottom:8px}
+    .card{background:#fff;border-radius:12px;border:1px solid #e3ddd0;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+    .card.open{border-color:#1B4D35}
+    .card-highlight{box-shadow:0 0 0 3px rgba(0,190,99,.45)}
+    .row-head{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+    .row-head:hover{background:#faf9f6}
+    .row-head:focus-visible{outline:2px solid #00BE63;outline-offset:-2px}
+    .row-main{min-width:0;display:flex;flex-direction:column;gap:3px}
+    .card-name{font-size:15px;font-weight:700;color:#1c1c18;line-height:1.3}
+    .card-zone{font-size:12.5px;color:#7a7268;line-height:1.5}
+    .card-zone span+span::before,.row-specs .bits span+span::before{content:" · "}
+    .row-title{display:block;line-height:1.35}
+    .row-sep{color:#d4cfc6;font-weight:400;margin:0 7px}
+    .card-price{font-size:16px;font-weight:900;color:#1B4D35;white-space:nowrap}
+    .card-price span{font-size:11px;font-weight:500;color:#7a7268}
+    .chev{flex-shrink:0;margin-top:2px;width:18px;height:18px;fill:none;stroke:#7a7268;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+    .card.open .chev{transform:rotate(180deg)}
+    .row-more{display:none;padding:0 16px 16px}
+    .card.open .row-more{display:block}
+    .row-specs{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;font-size:12.5px;color:#444;border-top:1px solid #f0ede8;padding-top:12px}
+    .badge-coa{background:#f0ede8;color:#7a7268;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:20px;white-space:nowrap}
+    .card-anchors{font-size:12px;color:#7a7268;line-height:1.6;margin-top:8px}
+    .card-anchors b{color:#444;font-weight:600}
+    .card-cta{display:block;text-align:center;background:#1B4D35;color:#fff;font-size:13.5px;font-weight:700;padding:12px 8px;border-radius:8px;text-decoration:none;transition:background .18s;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card-cta:hover{background:#163f2b}
+    @media(max-width:600px){
+      .listing-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+      .row-head{padding:12px 14px}
+      .row-more{padding:0 14px 14px}
+      .card-name{font-size:14px}
+      .card-zone{font-size:12px}
+      .card-price{font-size:14.5px}
+    }
+    @media(max-width:360px){.card-cta{font-size:12.5px}}
+    /* Slim hero; the area intro, summary, last-updated and overview link sit in the bottom band (.area-about) */
+    .hero{padding-top:12px;padding-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+    .hero .hero-eyebrow{display:none}
+    .hero h1{grid-column:1;grid-row:1;font-size:clamp(1.15rem,3vw,1.5rem);margin:0;line-height:1.2}
+    .hero .lang-switch{grid-column:2;grid-row:1;margin:0!important;white-space:nowrap}
+    .hero .hero-noreg{grid-column:1/-1;margin-top:3px;font-size:.78rem;font-weight:600;color:rgba(255,255,255,.85)}
+    .area-about{text-align:left;max-width:780px;margin:0 auto 26px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.15)}
+    .area-about .hero-desc{margin:0 0 8px}
+    .area-about-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:10px}
+    .area-about-links .hero-stamp,.area-about-links .hero-guide-link{margin:0}
+    /* Search & filter popup (area pages): the filter bar lives inside .filter-sheet */
+    .filter-open-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:18px}
+    .filter-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:#1B4D35;background:#fff;border:1.5px solid #1B4D35;border-radius:10px;padding:11px 18px;cursor:pointer;transition:background .15s}
+    .filter-open:hover{background:#f2f8f4}
+    .filter-open svg{width:17px;height:17px;flex-shrink:0}
+    .filter-badge{background:#1B4D35;color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:1px 7px;line-height:1.5}
+    .filter-badge[hidden]{display:none}
+    .filter-summary{font-size:12.5px;color:#7a7268}
+    .filter-sheet{position:fixed;inset:0;z-index:400;background:rgba(20,20,16,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+    .filter-sheet[hidden]{display:none}
+    .filter-sheet-box{background:#faf9f6;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px;padding:16px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+    .fs-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .fs-title{font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:#1c1c18}
+    .fs-close{width:40px;height:40px;border:0;background:#f0ede8;border-radius:50%;font-size:16px;color:#444;cursor:pointer}
+    .filter-sheet .filter-bar{margin:0 0 14px;padding:0;border:0;background:transparent}
+    .filter-sheet .prop-choice{margin:0 0 12px}
+    .filter-sheet .prop-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .filter-sheet .prop-btn{flex-direction:column;gap:2px;padding:8px 4px;font-size:12px;border-radius:9px}
+    .filter-sheet .prop-btn svg{width:15px;height:15px}
+    .filter-sheet .prop-btn .prop-count{font-size:10.5px}
+    .fs-done{display:block;width:100%;background:#1B4D35;color:#fff;border:0;border-radius:10px;padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
+    .fs-done:hover{background:#163f2b}
+    @media(max-width:600px){
+      .filter-open{flex:1}
+      .filter-sheet{align-items:flex-end;padding:0}
+      .filter-sheet-box{border-radius:16px 16px 0 0;max-height:85vh;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+    }
+    /*ROWS_CSS_END*/
+    .empty{text-align:center;padding:48px 24px;color:#7a7268;font-size:14px;background:#fff;border-radius:14px;border:1px dashed #e3ddd0;grid-column:1/-1}
+    .loading{text-align:center;padding:48px 24px;color:#7a7268;font-size:14px}
+
+    .cta-band{background:#1B4D35;padding:40px 24px;text-align:center;margin-top:48px;border-radius:16px}
+    .cta-band h2{color:#fff;font-family:'Lora',serif;font-size:1.4rem;font-weight:700;margin-bottom:8px}
+    .cta-band p{color:rgba(255,255,255,.7);font-size:.9rem;margin-bottom:22px}
+    .btn-wa{display:inline-block;background:#00BE63;color:#0f2e20;padding:12px 28px;border-radius:8px;font-weight:700;font-size:.95rem;text-decoration:none;transition:background .15s}
+    .btn-wa:hover{background:#19d277}
+
+    .nearby-in-band{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15)}
+    .nearby-label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:12px}
+    .nearby-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    .nearby-chip{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:7px 15px;font-size:.8rem;font-weight:600;color:#fff;text-decoration:none;transition:background .15s,border-color .15s}
+    .nearby-chip:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
+
+    footer{background:#111;color:rgba(255,255,255,.4);text-align:center;padding:24px;font-size:11px;line-height:1.8}
+    footer a{color:rgba(255,255,255,.5);text-decoration:none}
+
+    .filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;padding:16px;background:#fff;border-radius:12px;border:1px solid #e3ddd0}
+    .filter-group{display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1}
+    .filter-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a7268}
+    .filter-select{font-size:12px;font-weight:600;color:#1c1c18;background:#faf9f6;border:1px solid #e3ddd0;border-radius:8px;padding:7px 10px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7268'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+    .filter-select:focus{outline:none;border-color:#1B4D35}
+    .filter-reset{font-size:12px;font-weight:600;color:#7a7268;background:none;border:1px solid #e3ddd0;border-radius:8px;padding:7px 14px;cursor:pointer;align-self:flex-end;transition:all .15s;white-space:nowrap}
+    .filter-reset:hover{color:#1c1c18;border-color:#1c1c18}
+    .filter-search{flex-basis:100%}
+    .filter-search input{background-image:none;cursor:text}
+    .filter-search input::-webkit-search-cancel-button{cursor:pointer}
+    @media(max-width:600px){.filter-search input{font-size:16px}} /* 16px stops iPhone zooming in on tap */
+    .filter-count{font-size:12px;color:#7a7268;align-self:flex-end;padding-bottom:8px;white-space:nowrap}
+    @media(max-width:600px){
+      nav{padding:0 16px}
+      .nav-links a:not(.cta-nav){display:none}
+      .filter-bar{gap:8px;padding:12px}
+      .filter-group{min-width:calc(50% - 4px)}
+      .main{padding:28px 16px 48px}
+      .listing-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+      .row-head{padding:12px 14px}
+      .row-more{padding:0 14px 14px}
+      .card-name{font-size:14px}
+      .card-zone{font-size:12px}
+      .card-price{font-size:14.5px}
+      .tabs{width:100%}
+      .tab-btn{flex:1;text-align:center}
+    }
+    .wa-float{
+      position:fixed;right:20px;top:50%;
+      transform:translateY(-50%);
+      z-index:300;
+      width:56px;height:56px;
+      background:#25D366;
+      border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 4px 16px rgba(0,0,0,.25);
+      text-decoration:none;
+      transition:transform .18s, box-shadow .18s;
+    }
+    .wa-float:hover{transform:translateY(-50%) scale(1.08);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+    .wa-float svg{width:30px;height:30px}
+    @media(max-width:600px){
+      /* bottom corner on phones so it doesn't sit on top of unit prices */
+      .wa-float{right:14px;top:auto;bottom:18px;transform:none;width:50px;height:50px}
+      .wa-float:hover{transform:scale(1.08)}
+      .wa-float svg{width:26px;height:26px}
+    }
+    /* PROPERTY CLASS CHOICE (Residential / Commercial / Land) */
+    .prop-choice{margin:-12px 0 24px}
+    .prop-choice-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a7268;margin-bottom:8px}
+    .prop-tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .prop-btn{display:inline-flex;align-items:center;gap:7px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;padding:9px 16px;border-radius:10px;border:1.5px solid #e3ddd0;background:#fff;color:#1c1c18;cursor:pointer;transition:all .18s;white-space:nowrap}
+    .prop-btn svg{width:16px;height:16px;flex-shrink:0;color:#1B4D35}
+    .prop-btn .prop-count{font-size:11px;font-weight:600;color:#7a7268}
+    .prop-btn:hover:not(.active):not(:disabled){border-color:#1B4D35}
+    .prop-btn.active{background:#1B4D35;border-color:#1B4D35;color:#fff}
+    .prop-btn.active svg{color:#00BE63}
+    .prop-btn.active .prop-count{color:rgba(255,255,255,.7)}
+    .prop-btn:disabled{opacity:.4;cursor:not-allowed}
+    @media(max-width:600px){
+      .prop-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+      .prop-btn{flex-direction:column;gap:3px;padding:9px 4px;font-size:11.5px}
+      .prop-btn .prop-count{font-size:10px}
+    }
+  </style>
+  <style>
+    /* ── LELONG EXTRAS (on top of the area page styles above) ── */
+    a.tab-btn{text-decoration:none;display:inline-flex;align-items:center}
+    .tab-btn.tab-lelong.active{background:#1B4D35;color:#fff}
+
+    /* Three numbers under the slim hero */
+    .lelong-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}
+    .lelong-stat{background:#fff;border:1px solid #e3ddd0;border-radius:12px;padding:12px 14px}
+    .lelong-stat b{display:block;font-size:20px;font-weight:900;color:#1B4D35;line-height:1.15}
+    .lelong-stat span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a7268}
+    @media(max-width:600px){.lelong-stats{gap:6px}.lelong-stat{padding:10px}.lelong-stat b{font-size:16px}.lelong-stat span{font-size:9.5px}}
+
+    /* Badges on each row */
+    .row-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+    .pill{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+    .pill-off{background:#e3f6ea;color:#156b3d}
+    .pill-date{background:#f0ede8;color:#1c1c18}
+    .pill-soon{background:#c0392b;color:#fff}
+    .pill-type{background:#f6f1e7;color:#7a7268}
+
+    /* Figures inside an open row */
+    .lelong-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+    .fig{background:#faf9f6;border:1px solid #f0ede8;border-radius:10px;padding:9px 11px}
+    .fig span{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7a7268}
+    .fig b{font-size:14px;color:#1c1c18}
+    @media(max-width:600px){.lelong-figs{gap:6px}.fig{padding:8px}.fig span{font-size:9px}.fig b{font-size:12.5px}}
+    .card-notes{font-size:12.5px;color:#444;line-height:1.6;margin-top:8px}
+
+    /* How it works, inside the bottom band */
+    .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;margin:0 0 24px}
+    .how-item{background:rgba(255,255,255,.08);border-radius:12px;padding:13px 15px;font-size:13px;color:rgba(255,255,255,.75);line-height:1.55}
+    .how-item b{display:block;color:#fff;font-size:13.5px;margin-bottom:3px}
+    @media(max-width:700px){.how-grid{grid-template-columns:1fr}}
+    .fine-print{font-size:11.5px;color:#7a7268;line-height:1.6;margin-top:18px}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">Hani <span>Properties</span></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/calculator.html">Calculator</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">Lelong &nbsp;·&nbsp; Auction</div>
+  <h1>Lelong Property Auctions</h1>
+  <p class="hero-noreg">✅ No registration needed — tap WhatsApp on any unit for the POS.</p>
+</section>
+
+<div class="breadcrumb">
+  <div class="breadcrumb-inner">
+    <a href="/">Hani Properties</a>
+    <span>›</span>
+    <a href="/search.html">Search</a>
+    <span>›</span>
+    Lelong
+  </div>
+</div>
+
+<div class="main">
+  <!-- Same tab row as the area pages; Rent and Sale go to search, Lelong is this page -->
+  <div class="tabs" id="listings">
+    <a class="tab-btn" href="/search.html?tab=rental">For Rent</a>
+    <a class="tab-btn" href="/search.html?tab=subsale">For Sale</a>
+    <button class="tab-btn tab-lelong active" aria-current="page">🔨 Lelong</button>
+  </div>
+
+  <div class="lelong-stats" id="lelong-stats" hidden>
+    <div class="lelong-stat"><b id="stat-units">0</b><span>Auction units</span></div>
+    <div class="lelong-stat"><b id="stat-next">—</b><span>Next auction</span></div>
+    <div class="lelong-stat"><b id="stat-off">—</b><span>Best discount</span></div>
+  </div>
+
+  <!-- FILTERS (popup, same as the area pages) -->
+  <div class="filter-open-row">
+    <button type="button" class="filter-open" onclick="openFilters()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search &amp; filter units</span><span class="filter-badge" id="filter-badge" hidden></span></button>
+    <span class="filter-summary" id="filter-summary"></span>
+  </div>
+  <div class="filter-sheet" id="filter-sheet" hidden onclick="if(event.target===this)closeFilters()">
+    <div class="filter-sheet-box" role="dialog" aria-modal="true" aria-labelledby="fs-title">
+      <div class="fs-head"><span class="fs-title" id="fs-title">Search &amp; filter auctions</span><button type="button" class="fs-close" onclick="closeFilters()" aria-label="Close">✕</button></div>
+      <div class="filter-bar" id="filter-bar">
+        <div class="filter-group filter-search">
+          <div class="filter-label">Search</div>
+          <input type="search" class="filter-select" id="f-q" placeholder="Project, seksyen, LRT, UiTM…" autocomplete="off" enterkeyhint="search" aria-label="Search auction units" oninput="onSearchInput()" onkeydown="if(event.key==='Enter'){this.blur();}">
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Area</div>
+          <select class="filter-select" id="f-area" onchange="applyFilters()"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Type</div>
+          <select class="filter-select" id="f-type" onchange="applyFilters()"><option value="">All</option></select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Max Reserve Price</div>
+          <select class="filter-select" id="f-price" onchange="applyFilters()"><option value="">Any</option></select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Auction Within</div>
+          <select class="filter-select" id="f-within" onchange="applyFilters()">
+            <option value="">Any date</option>
+            <option value="7">7 days</option>
+            <option value="30">30 days</option>
+            <option value="60">60 days</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Sort</div>
+          <select class="filter-select" id="f-sort" onchange="applyFilters()">
+            <option value="date">Nearest auction</option>
+            <option value="discount">Biggest discount</option>
+            <option value="price">Lowest reserve price</option>
+          </select>
+        </div>
+        <div class="filter-count" id="filter-count"></div>
+        <button class="filter-reset" onclick="clearSearchBox();resetFilters()">Reset</button>
+      </div>
+      <button type="button" class="fs-done" onclick="closeFilters()"><span class="fs-done-label">Show</span> <span id="fs-count"></span></button>
+    </div>
+  </div>
+
+  <p class="list-hint">Tap a unit for market value, deposit and WhatsApp.</p>
+  <div class="listing-grid" id="grid-lelong"><div class="loading">Loading auction units…</div></div>
+  <p class="fine-print">Estimated market value and discount are a guide only, not a valuation. Reserve prices and auction dates can change, and auctions can be called off. Check the Proclamation of Sale (POS) before bidding.</p>
+
+  <div class="cta-band">
+    <div class="how-grid">
+      <div class="how-item"><b>Reserve price = opening bid</b>Bidding starts from the reserve price. The discount shown is reserve price against estimated market value.</div>
+      <div class="how-item"><b>Deposit before you bid</b>Usually 5–10% of the reserve price, by bank draft, on or before auction day. The POS states the exact amount.</div>
+      <div class="how-item"><b>Ask before auction day</b>WhatsApp Hani for the POS, the auction venue and loan help. Units leave this page once their auction date passes.</div>
+    </div>
+    <h2>Looking for a lelong unit in a specific area?</h2>
+    <p>Tell Hani your area and budget, and she'll send auction units as they come in.</p>
+    <a href="https://wa.me/60125459182?text=Hi%20Hani%2C%20please%20send%20me%20lelong%20(auction)%20units.%20Area%3A%20%20Budget%3A%20RM" class="btn-wa" target="_blank" rel="noopener noreferrer">💬 Get lelong alerts</a>
+    <a href="/request.html" class="btn-outline-light">Can't Find It? Let Us Help</a>
+  </div>
+</div>
+
+<footer>
+  <div>© Hani Properties · ERA Real Estate E(1)1773/3</div>
+  <div>Marhani Bt Mohamad Nor (REN 84031) · <a href="tel:+60125459182">012-545 9182</a> · <a href="https://www.haniproperties.com">haniproperties.com</a></div>
+  <div style="margin-top:4px;color:rgba(255,255,255,.25)">Property made personal.</div>
+</footer>
+
+<script src="/listing-match.js"></script>
+<script>
+/* ============================================================
+   Lelong page — reads /lelong.csv (kept separate from listings.csv).
+   Columns (header names, any order):
+     status, area, zone, project_name, type, tenure, bed, bath, size,
+     reserve_price, estimated_mv, auction_date (d/m/yyyy), auction_type,
+     notes, anchors, source_link, code, date_added
+   A unit shows when status is blank or "-" and its auction date is
+   today or later. A blank auction date shows as "Date TBC".
+   Rows use the same markup as the area pages, plus the lelong badges.
+   ============================================================ */
+const WA_BASE = 'https://wa.me/60125459182?text=';
+const PRICE_STEPS = [100000,150000,200000,300000,400000,500000,700000,1000000];
+let allLelong = [];
+
+/* ── Helpers (same names as the area pages) ── */
+function clean(v) { v = String(v || '').trim(); return (v && v !== '-') ? v : ''; }
+function num(v) { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? NaN : n; }
+function numText(v) { const n = num(v); return isNaN(n) ? '' : n.toLocaleString('en-MY'); }
+function fmt(v) { const n = num(v); return isNaN(n) ? 'TBC' : 'RM ' + n.toLocaleString('en-MY'); }
+function escHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function spans(list) { return list.filter(Boolean).map(x => `<span>${escHtml(x)}</span>`).join(''); }
+function bedText(b) { b = clean(b); return !b ? '' : (b === '0' ? 'Studio' : `${b} bed`); }
+function wa(text) { return WA_BASE + encodeURIComponent(text); }
+function coaRef(r) {
+  if (!clean(r.code)) return '';
+  const m = String(r.source_link || '').trim().match(/\/(\d+)\/?$/);
+  return m ? `${r.code}_${m[1]}` : r.code;
+}
+function toSlug(...parts) {
+  return parts.filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+const TODAY = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); })();
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// "d/m/yyyy" (same as date_added) → timestamp, or NaN
+function parseDate(v) {
+  const m = clean(v).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : NaN;
+}
+function daysTo(r) { return isNaN(r._t) ? NaN : Math.round((r._t - TODAY) / 86400000); }
+function shortDate(t) { const d = new Date(t); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; }
+function longDate(t) { const d = new Date(t); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
+function whenText(n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; }
+// % below estimated market value (NaN when a figure is missing)
+function discountOf(r) {
+  const rp = num(r.reserve_price), mv = num(r.estimated_mv);
+  return (isNaN(rp) || isNaN(mv) || mv <= 0 || rp >= mv) ? NaN : Math.round((1 - rp / mv) * 100);
+}
+
+/* ── CSV: commas or tabs, quoted commas, "" escapes, line breaks inside quotes ── */
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const delim = text.split('\n')[0].includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cur = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === delim) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); rows.push(row); row = []; cur = '';
+    } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const good = rows.filter(r => r.some(c => c.trim()));
+  if (!good.length) return [];
+  const headers = good[0].map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
+  return good.slice(1).map(vals => {
+    const o = {}; headers.forEach((h, i) => o[h] = (vals[i] || '').trim()); return o;
+  });
+}
+
+/* ── Row: area-page markup + lelong badges and figures ── */
+function lelongRow(r) {
+  const sub = [clean(r.zone) && clean(r.area) && !r.zone.toLowerCase().includes(r.area.toLowerCase()) ? `${r.zone}, ${r.area}` : (clean(r.zone) || clean(r.area)),
+               bedText(r.bed), clean(r.size) ? `${numText(r.size)} sqft` : '', clean(r.tenure)];
+  const days = daysTo(r);
+  const badges = [];
+  if (!isNaN(r._off)) badges.push(`<span class="pill pill-off">${r._off}% below MV</span>`);
+  badges.push(isNaN(r._t) ? `<span class="pill pill-date">🔨 Date TBC</span>`
+    : `<span class="pill ${days <= 7 ? 'pill-soon' : 'pill-date'}">🔨 ${shortDate(r._t)} · ${whenText(days)}</span>`);
+  if (clean(r.auction_type)) badges.push(`<span class="pill pill-type">${escHtml(r.auction_type)}</span>`);
+
+  const rp = num(r.reserve_price);
+  const figs = [['Reserve price', fmt(r.reserve_price)],
+                ['Est. market value', clean(r.estimated_mv) ? fmt(r.estimated_mv) : 'TBC'],
+                ['Est. deposit (10%)', isNaN(rp) ? 'TBC' : fmt(Math.round(rp * 0.1))]];
+  const more = [clean(r.type), clean(r.bath) ? `${r.bath} bath` : '', isNaN(r._t) ? '' : `Auction ${longDate(r._t)}`];
+  const ref = coaRef(r);
+  const msg = `Hi Hani, I'm interested in the lelong unit at ${r.project_name}${clean(r.zone) ? ', ' + r.zone : ''}.` +
+    ` Reserve: ${fmt(r.reserve_price)}.` + (isNaN(r._t) ? '' : ` Auction: ${longDate(r._t)}.`) +
+    ` Can I get the POS?` + (ref ? ` Ref: ${ref}` : '');
+
+  return `<div class="card" id="${toSlug(r.project_name, r.bed, r.reserve_price)}">` +
+    `<button type="button" class="row-head" aria-expanded="false" onclick="toggleRow(this)">` +
+      `<span class="row-main"><span class="row-title"><span class="card-name">${escHtml(r.project_name)}</span>` +
+      `<span class="row-sep" aria-hidden="true">|</span><span class="card-price">${fmt(r.reserve_price)}</span></span>` +
+      `<span class="card-zone">${spans(sub)}</span>` +
+      `<span class="row-badges">${badges.join('')}</span></span>` +
+      `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>` +
+    `</button>` +
+    `<div class="row-more">` +
+      `<div class="lelong-figs">${figs.map(([k, v]) => `<div class="fig"><span>${k}</span><b>${escHtml(v)}</b></div>`).join('')}</div>` +
+      `<div class="row-specs"><span class="bits">${spans(more)}</span>${ref ? `<span class="badge-coa">${escHtml(ref)}</span>` : ''}</div>` +
+      (clean(r.notes) ? `<div class="card-notes">${escHtml(r.notes)}</div>` : '') +
+      (clean(r.anchors) ? `<div class="card-anchors"><b>Near:</b> ${escHtml(r.anchors)}</div>` : '') +
+      `<a href="${escHtml(wa(msg))}" class="card-cta" target="_blank" rel="noopener noreferrer">💬 WhatsApp Hani about this auction</a>` +
+    `</div></div>`;
+}
+
+function toggleRow(btn) {
+  const card = btn.closest('.card');
+  const open = card.classList.toggle('open');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+/* ── Filters ── */
+let searchTimer;
+function onSearchInput() { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 200); }
+function getSearchText() { const el = document.getElementById('f-q'); return el ? el.value.replace(/\s+/g, ' ').trim() : ''; }
+function clearSearchBox() { document.getElementById('f-q').value = ''; }
+function matchSearch(r, q) { return !q || !window.HPMatch || HPMatch.matchesQuery(r, q); }
+
+function fillSelect(id, values, label) {
+  const sel = document.getElementById(id);
+  values.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = label ? label(v) : v; sel.appendChild(o); });
+}
+
+function applyFilters() {
+  const q = getSearchText();
+  const area = document.getElementById('f-area').value;
+  const type = document.getElementById('f-type').value;
+  const price = document.getElementById('f-price').value;
+  const within = document.getElementById('f-within').value;
+  const sort = document.getElementById('f-sort').value;
+
+  const rows = allLelong.filter(r =>
+    matchSearch(r, q) &&
+    (!area || r.area === area) &&
+    (!type || r.type === type) &&
+    (!price || num(r.reserve_price) <= +price) &&
+    (!within || (!isNaN(r._t) && daysTo(r) <= +within)));
+
+  const last = v => isNaN(v) ? Infinity : v;
+  const off = r => isNaN(r._off) ? -1 : r._off;
+  const byDate = (a, b) => last(a._t) - last(b._t);
+  if (sort === 'discount') rows.sort((a, b) => off(b) - off(a) || byDate(a, b));
+  else if (sort === 'price') rows.sort((a, b) => last(num(a.reserve_price)) - last(num(b.reserve_price)) || byDate(a, b));
+  else rows.sort((a, b) => byDate(a, b) || off(b) - off(a));
+
+  const grid = document.getElementById('grid-lelong');
+  if (!allLelong.length) {
+    grid.innerHTML = empty('<b>New auction units coming soon.</b><br>WhatsApp Hani your area and budget and she\'ll send lelong units as they come in.');
+  } else {
+    grid.innerHTML = rows.length ? rows.map(lelongRow).join('')
+      : empty('No auction units match your filters. Try another area, a higher max price or a longer date range.');
+  }
+  document.getElementById('filter-count').textContent = `${rows.length} unit${rows.length !== 1 ? 's' : ''}`;
+  syncUrl();
+}
+
+function resetFilters() {
+  ['f-area', 'f-type', 'f-price', 'f-within'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-sort').value = 'date';
+  applyFilters();
+}
+
+function empty(msg) {
+  return `<div class="empty">${msg}<div style="margin-top:14px"><a href="/request.html" style="display:inline-block;background:#1B4D35;color:#fff;font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:20px;text-decoration:none;">Tell us what you need →</a></div></div>`;
+}
+
+// Filters live in the URL so a filtered list can be shared
+function syncUrl() {
+  const url = new URL(window.location);
+  const vals = { q: getSearchText(), area: document.getElementById('f-area').value, type: document.getElementById('f-type').value,
+    price: document.getElementById('f-price').value, within: document.getElementById('f-within').value,
+    sort: document.getElementById('f-sort').value === 'date' ? '' : document.getElementById('f-sort').value };
+  Object.entries(vals).forEach(([k, v]) => v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+  window.history.replaceState({}, '', url);
+}
+
+function renderStats() {
+  if (!allLelong.length) return;
+  document.getElementById('lelong-stats').hidden = false;
+  document.getElementById('stat-units').textContent = allLelong.length;
+  const dated = allLelong.filter(r => !isNaN(r._t)).sort((a, b) => a._t - b._t);
+  document.getElementById('stat-next').textContent = dated.length ? shortDate(dated[0]._t) : 'TBC';
+  const offs = allLelong.map(r => r._off).filter(n => !isNaN(n));
+  document.getElementById('stat-off').textContent = offs.length ? `${Math.max(...offs)}% off` : '—';
+}
+
+/* Search & filter popup — same as the area pages */
+function filterSheet() { return document.getElementById('filter-sheet'); }
+function openFilters() { filterSheet().hidden = false; document.documentElement.style.overflow = 'hidden'; }
+function closeFilters(scroll) {
+  const s = filterSheet(); if (s.hidden) return;
+  s.hidden = true; document.documentElement.style.overflow = '';
+  updateFilterBadge();
+  if (scroll !== false) document.getElementById('listings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function updateFilterBadge() {
+  const badge = document.getElementById('filter-badge'); if (!badge) return;
+  let n = getSearchText() ? 1 : 0;
+  ['f-area', 'f-type', 'f-price', 'f-within'].forEach(id => { if (document.getElementById(id).value) n++; });
+  badge.textContent = n; badge.hidden = n === 0;
+}
+(function () {
+  const count = document.getElementById('filter-count');
+  const sync = () => {
+    const txt = count.textContent.trim();
+    document.getElementById('fs-count').textContent = txt;
+    document.getElementById('filter-summary').textContent = txt;
+    updateFilterBadge();
+  };
+  new MutationObserver(sync).observe(count, { childList: true, characterData: true, subtree: true });
+  filterSheet().addEventListener('change', updateFilterBadge);
+  filterSheet().addEventListener('input', updateFilterBadge);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilters(false); });
+})();
+
+fetch('/lelong.csv', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  .then(text => {
+    allLelong = parseCSV(text).map(r => Object.assign(r, { _t: parseDate(r.auction_date), _off: discountOf(r) }))
+      .filter(r => clean(r.project_name) && !clean(r.status) && (isNaN(r._t) || r._t >= TODAY));
+    fillSelect('f-area', [...new Set(allLelong.map(r => clean(r.area)).filter(Boolean))].sort());
+    fillSelect('f-type', [...new Set(allLelong.map(r => clean(r.type)).filter(Boolean))].sort());
+    fillSelect('f-price', PRICE_STEPS, s => s >= 1000000 ? `RM ${s / 1000000}M` : `RM ${s / 1000}k`);
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('q')) document.getElementById('f-q').value = p.get('q');
+    ['area', 'type', 'price', 'within', 'sort'].forEach(k => {
+      const el = document.getElementById('f-' + k), v = p.get(k);
+      if (v && [...el.options].some(o => o.value === v)) el.value = v;
+    });
+    renderStats();
+    applyFilters();
+  })
+  .catch(e => {
+    console.error('Fetch error:', e);
+    document.getElementById('grid-lelong').innerHTML = empty('Unable to load auction units. Please try again.');
+  });
+</script>
+<a href="https://wa.me/60125459182?text=Hi%20Hani%2C%20can%20you%20help%20me%3F" class="wa-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+    <path d="M12.004 2C6.477 2 2 6.477 2 12.004c0 2.116.66 4.078 1.786 5.69L2.5 22l4.42-1.253A9.947 9.947 0 0 0 12.004 22C17.53 22 22 17.523 22 12.004 22 6.477 17.53 2 12.004 2zm0 18.16a8.14 8.14 0 0 1-4.152-1.134l-.298-.177-3.09.877.888-3.01-.194-.31A8.147 8.147 0 1 1 12.004 20.16z"/>
+  </svg>
+</a>
+<script src="/area-pager.js?v=20261115b"></script>
+<script src="/search.js"></script>
+</body>
+</html>
