@@ -49,6 +49,8 @@ LISTINGS_CSV = ROOT / "listings.csv"
 AREA_DIR = ROOT / "area" / "local"
 KAWASAN_PATH = ROOT / "kawasan.html"
 HOMEPAGE_PATH = ROOT / "index.html"
+LELONG_CSV = ROOT / "lelong.csv"
+LELONG_PATH = ROOT / "lelong.html"
 WA_BASE = "https://wa.me/60125459182?text="
 
 SSR_START = "<!--SSR_START-->"
@@ -1450,6 +1452,7 @@ CORE_PAGES = [
     ("/rental/guide_rental_deposit_malaysia.html", "monthly", "0.7"),
     ("/commercial.html", "weekly", "0.8"),
     ("/land.html", "weekly", "0.8"),
+    ("/lelong.html", "weekly", "0.8"),
     ("/search.html", "monthly", "0.6"),
     ("/request.html", "monthly", "0.5"),
 ]
@@ -2316,12 +2319,19 @@ def process_commercial_land_pages(all_rows) -> None:
     land = [r for r in active if prop_class(r) == "land"]
     agri = sort_by_demand([r for r in land if AGRI_TYPE.search(r.get("type") or "")])
     res = sort_by_demand([r for r in land if not AGRI_TYPE.search(r.get("type") or "")])
+    # The page lists land for sale AND for rent; the summary counts them apart
+    # so a monthly rent never ends up inside a sale price range.
+    sale = lambda rows: [r for r in rows if r.get("listing_type") != "rental"]
+    land_rent = [r for r in land if r.get("listing_type") == "rental"]
     parts = []
-    if res:
-        parts.append(_n(res, "residential or development lot", "residential or development lots") + _rng(res))
-    if agri:
-        parts.append(_n(agri, "agricultural lot", "agricultural lots") + _rng(agri))
-    summary = (f"{len(land)} land listings for sale across {_areas(land)}: "
+    if sale(res):
+        parts.append(_n(sale(res), "residential or development lot", "residential or development lots")
+                     + " for sale" + _rng(sale(res)))
+    if sale(agri):
+        parts.append(_n(sale(agri), "agricultural lot", "agricultural lots") + " for sale" + _rng(sale(agri)))
+    if land_rent:
+        parts.append(_n(land_rent, "lot", "lots") + " for rent" + _rng(land_rent, " a month"))
+    summary = (f"{len(land)} land listings across {_areas(land)}: "
                + _join(parts) + ".") if parts else \
         "No land listings right now. WhatsApp Hani for off-market options."
     _build_page(LAND_PATH,
@@ -2329,6 +2339,163 @@ def process_commercial_land_pages(all_rows) -> None:
                  "grid-land-agri": (agri, "No agricultural land for sale right now.")},
                 {"land-res": len(res), "land-agri": len(agri)},
                 summary, f"{len(res)} residential, {len(agri)} agricultural")
+
+# ---------------------------------------------------------------------------
+# Lelong page (lelong.html), built from lelong.csv
+#
+# Auction units live in their own lelong.csv (never in listings.csv). The
+# page's own JS still loads lelong.csv and redraws the list with live filters;
+# this writes a static copy into #grid-lelong (and the three stat boxes) so
+# Google sees the units without running JS.
+# lelong_row() mirrors lelongRow() in lelong.html's JS -- change both together.
+# One difference on purpose: the static badge shows only the date ("15 Dec"),
+# not "in 4 days", since that would be stale the day after a build.
+# A unit shows when status is blank/"-" and its auction date is today or
+# later; a blank auction date shows as "Date TBC". Past auctions drop off on
+# the next build (and straight away for visitors, via the JS).
+# ---------------------------------------------------------------------------
+_LELONG_GRID = re.compile(
+    r'(<div class="listing-grid" id="grid-lelong">)(?:' + SSR_START + r'.*?' + SSR_END
+    + r'|<div class="loading">[^<]*</div>)(</div>)', re.S)
+_LELONG_STATS = re.compile(r'<div class="lelong-stats" id="lelong-stats"(?: hidden)?>')
+_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+_WA_SAFE = "-_.!~*'()"   # same characters JS encodeURIComponent leaves alone
+
+
+def _lnum(v):
+    s = re.sub(r"[^0-9.]", "", str(v or ""))
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _lfmt(v) -> str:
+    n = _lnum(v)
+    return "TBC" if n is None else f"RM {int(n + 0.5):,}"
+
+
+def _auction_date(v):
+    import datetime
+    m = re.match(r"^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})$", _clean(v))
+    if not m:
+        return None
+    try:
+        return datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    except ValueError:
+        return None
+
+
+def _discount(r):
+    rp, mv = _lnum(r.get("reserve_price")), _lnum(r.get("estimated_mv"))
+    if rp is None or mv is None or mv <= 0 or rp >= mv:
+        return None
+    return int((1 - rp / mv) * 100 + 0.5)
+
+
+def load_lelong(today):
+    """Active, upcoming lelong rows, nearest auction first (then biggest discount)."""
+    if not LELONG_CSV.exists():
+        return None
+    with open(LELONG_CSV, encoding="utf-8-sig") as f:
+        sample = f.readline()
+        f.seek(0)
+        rows = list(csv.DictReader(f, delimiter="\t" if "\t" in sample else ","))
+    out = []
+    for r in rows:
+        r = {(k or "").strip().lower().replace(" ", "_"): (v or "").strip() for k, v in r.items()}
+        if not _clean(r.get("project_name")) or _clean(r.get("status")):
+            continue
+        d = _auction_date(r.get("auction_date"))
+        if d is not None and d < today:
+            continue   # auction already held
+        r["_d"], r["_off"] = d, _discount(r)
+        out.append(r)
+    far = __import__("datetime").date.max
+    out.sort(key=lambda r: (r["_d"] or far, -(r["_off"] if r["_off"] is not None else -1)))
+    return out
+
+
+def lelong_row(r) -> str:
+    zone, area = _clean(r.get("zone")), _clean(r.get("area"))
+    where = f"{zone}, {area}" if zone and area and area.lower() not in zone.lower() else (zone or area)
+    size = _num_text(r.get("size")) if _clean(r.get("size")) else ""
+    sub = [where, _bed_text(r.get("bed")), f"{size} sqft" if size else "", _clean(r.get("tenure"))]
+    d = r["_d"]
+    badges = []
+    if r["_off"] is not None:
+        badges.append(f'<span class="pill pill-off">{r["_off"]}% below MV</span>')
+    badges.append('<span class="pill pill-date">🔨 Date TBC</span>' if d is None
+                  else f'<span class="pill pill-date">🔨 {d.day} {_MONTHS[d.month - 1]}</span>')
+    if _clean(r.get("auction_type")):
+        badges.append(f'<span class="pill pill-type">{html.escape(r["auction_type"])}</span>')
+    rp = _lnum(r.get("reserve_price"))
+    long_date = f"{d.day} {_MONTHS[d.month - 1]} {d.year}" if d else ""
+    figs = [("Reserve price", _lfmt(r.get("reserve_price"))),
+            ("Est. market value", _lfmt(r.get("estimated_mv")) if _clean(r.get("estimated_mv")) else "TBC"),
+            ("Est. deposit (10%)", "TBC" if rp is None else _lfmt(rp * 0.1))]
+    more = [_clean(r.get("type")), f"{_clean(r.get('bath'))} bath" if _clean(r.get("bath")) else "",
+            f"Auction {long_date}" if d else ""]
+    ref = post_ref(r.get("code"), r.get("source_link"))
+    msg = (f"Hi Hani, I'm interested in the lelong unit at {r.get('project_name')}"
+           f"{', ' + zone if zone else ''}. Reserve: {_lfmt(r.get('reserve_price'))}."
+           + (f" Auction: {long_date}." if d else "")
+           + " Can I get the POS?" + (f" Ref: {ref}" if ref else ""))
+    href = WA_BASE + urllib.parse.quote(msg, safe=_WA_SAFE)
+    q = lambda s: html.escape(str(s), quote=True)
+    return (
+        f'<div class="card" id="{to_slug(r.get("project_name"), r.get("bed"), r.get("reserve_price"))}">'
+        f'<button type="button" class="row-head" aria-expanded="false" onclick="toggleRow(this)">'
+        f'<span class="row-main"><span class="row-title"><span class="card-name">{q(r.get("project_name"))}</span>'
+        f'<span class="row-sep" aria-hidden="true">|</span><span class="card-price">{_lfmt(r.get("reserve_price"))}</span></span>'
+        f'<span class="card-zone">{_spans(sub)}</span>'
+        f'<span class="row-badges">{"".join(badges)}</span></span>'
+        f'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+        f'</button>'
+        f'<div class="row-more">'
+        f'<div class="lelong-figs">' + "".join(f'<div class="fig"><span>{k}</span><b>{q(v)}</b></div>' for k, v in figs) + '</div>'
+        f'<div class="row-specs"><span class="bits">{_spans(more)}</span>'
+        + (f'<span class="badge-coa">{q(ref)}</span>' if ref else "") + '</div>'
+        + (f'<div class="card-notes">{q(r["notes"])}</div>' if _clean(r.get("notes")) else "")
+        + (f'<div class="card-anchors"><b>Near:</b> {q(r["anchors"])}</div>' if _clean(r.get("anchors")) else "")
+        + f'<a href="{q(href)}" class="card-cta" target="_blank" rel="noopener noreferrer">💬 WhatsApp Hani about this auction</a>'
+        f'</div></div>'
+    )
+
+
+def process_lelong_page() -> None:
+    import datetime
+    if not LELONG_PATH.exists():
+        print(f"  {LELONG_PATH.name} not found, skipped")
+        return
+    today = datetime.date.today()
+    rows = load_lelong(today)
+    if rows is None:
+        print(f"  {LELONG_CSV.name} not found, lelong.html left as is")
+        return
+    text = LELONG_PATH.read_text(encoding="utf-8")
+    original = text
+    cards = "".join(lelong_row(r) for r in rows) if rows else (
+        '<div class="empty"><b>New auction units coming soon.</b><br>WhatsApp Hani your area and '
+        "budget and she'll send lelong units as they come in.</div>")
+    text, n = _LELONG_GRID.subn(lambda m: m.group(1) + SSR_START + cards + SSR_END + m.group(2), text, count=1)
+    if not n:
+        print("    (warning: #grid-lelong not found in lelong.html, cards not injected)")
+    # the three stat boxes (the JS fills the same numbers on load)
+    if rows:
+        dated = [r["_d"] for r in rows if r["_d"]]
+        offs = [r["_off"] for r in rows if r["_off"] is not None]
+        stats = {"stat-units": str(len(rows)),
+                 "stat-next": f"{min(dated).day} {_MONTHS[min(dated).month - 1]}" if dated else "TBC",
+                 "stat-off": f"{max(offs)}% off" if offs else "—"}
+        for sid, val in stats.items():
+            text = re.sub(rf'(<b id="{sid}">)[^<]*(</b>)', lambda m: m.group(1) + val + m.group(2), text, count=1)
+        text = _LELONG_STATS.sub('<div class="lelong-stats" id="lelong-stats">', text, count=1)
+    else:
+        text = _LELONG_STATS.sub('<div class="lelong-stats" id="lelong-stats" hidden>', text, count=1)
+    if text != original:
+        LELONG_PATH.write_text(text, encoding="utf-8")
+    print(f"  {LELONG_PATH.name}: {len(rows)} upcoming auction units ({'updated' if text != original else 'no change'})")
 
 
 def main():
@@ -2375,6 +2542,9 @@ def main():
 
     print("\nProcessing commercial.html and land.html...")
     process_commercial_land_pages(rows)
+
+    print("\nProcessing lelong.html (from lelong.csv)...")
+    process_lelong_page()
 
     print("\nProcessing kawasan.html area directory...")
     process_kawasan_page()
