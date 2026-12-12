@@ -131,6 +131,14 @@
     .choice-wrap.picked .choice input:not(:checked) + label{opacity:.55}
     .choice-wrap.picked .choice input:not(:checked) + label:hover{opacity:1}
     .choice-hint{text-align:center;font-size:12px;color:#7a7268}
+    /* Explore units button (below the choice cards) */
+    .explore-wrap{text-align:center;margin-top:16px}
+    .explore-or{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a7268;margin-bottom:12px}
+    .explore-or::before,.explore-or::after{content:"";flex:1;height:1px;background:#e3ddd0}
+    .explore-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:14px;font-weight:700;color:#fff;background:#E8772E;border:none;border-radius:9px;padding:14px 16px;text-decoration:none;box-shadow:0 2px 8px rgba(232,119,46,.3);transition:background .15s,transform .15s}
+    .explore-btn:hover{background:#CF6420;transform:translateY(-1px)}
+    .explore-note{font-size:11.5px;color:#7a7268;margin-top:8px}
+    .choice-wrap.picked .explore-wrap{display:none}
     .form-card{display:none;scroll-margin-top:96px}
     .form-card.visible{display:block}
     .form-heading{font-family:'Lora',serif;font-size:1.2rem;color:#1B4D35;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e3ddd0}
@@ -262,6 +270,16 @@
     </div>
 
     <p class="choice-hint" id="choiceHint" data-bm="Pilih satu untuk mula." data-en="Pick one to get started.">Pick one to get started.</p>
+
+    <!-- Explore units: for visitors who just want to browse -->
+    <div class="explore-wrap">
+      <span class="explore-or" data-bm="atau" data-en="or">or</span>
+      <a href="/search.html" class="explore-btn">
+        <span aria-hidden="true">🔍</span>
+        <span data-bm="Explore list hartanah yang available" data-en="Explore available properties">Explore available properties</span>
+      </a>
+      <p class="explore-note" data-bm="Tak perlu daftar — tekan WhatsApp pada mana-mana unit." data-en="No registration needed — tap WhatsApp on any unit.">No registration needed — tap WhatsApp on any unit.</p>
+    </div>
   </div>
 
   <div class="form-card" id="formCard">
