@@ -75,13 +75,6 @@ def to_slug(*parts) -> str:
     return slug.strip("-")
 
 
-def move_in_text(val: str) -> str:
-    v = (val or "").strip()
-    if not v or v == "-":
-        v = "TBC"
-    return f"\U0001F5D3 Move-in: {esc(v)}"
-
-
 def post_ref(code: str, source_link: str) -> str:
     """[COA code]_[post number], e.g. EXP_23494. The post number is the last
     number in source_link (t.me/<channel>/<post>). No number -> just the code."""
@@ -90,77 +83,8 @@ def post_ref(code: str, source_link: str) -> str:
     return f"{code}_{m.group(1)}" if code and m else code
 
 
-def coa_badge(code: str, source_link: str = "") -> str:
-    """Small card shows only the COA code; data-ref holds code_postnumber,
-    which lightbox.js swaps in on the full card (photo popup) only."""
-    if not code:
-        return ""
-    return (f'<span class="card-badge badge-coa" data-ref="{html.escape(post_ref(code, source_link))}">'
-            f'{esc(code)}</span>')
-
-
 def esc(s) -> str:
     return html.escape(str(s or ""), quote=False)
-
-
-def card_image(r: dict) -> str:
-    raw = (r.get("image") or "").strip()
-    imgs = []
-    if raw and raw != "-":
-        base = ""
-        for p in raw.split("|"):
-            p = p.strip()
-            if not p:
-                continue
-            if re.match(r"^https?://", p, re.I):
-                base = p.rsplit("/", 1)[0] + "/"
-                imgs.append(p)
-            else:
-                imgs.append(base + p if base else p)
-    if not imgs:
-        imgs = ["/images/update.png"]
-
-    nav = ""
-    if len(imgs) > 1:
-        dots = "".join(
-            f'<span class="card-img-dot{" active" if i == 0 else ""}"></span>'
-            for i in range(len(imgs))
-        )
-        # Arrows + dots sit in a bar BELOW the photo (matches lightbox.js cardNavHTML)
-        nav = (
-            '<div class="card-img-bar">'
-            '<button type="button" class="card-img-nav prev" '
-            'onclick="cardImgNav(event,this,-1)" aria-label="Previous photo">‹</button>'
-            f'<div class="card-img-dots">{dots}</div>'
-            '<button type="button" class="card-img-nav next" '
-            'onclick="cardImgNav(event,this,1)" aria-label="Next photo">›</button>'
-            '</div>'
-        )
-
-    imgs_attr = esc("|".join(imgs))
-    first = html.escape(imgs[0], quote=True)
-    alt = html.escape(r.get("project_name", ""), quote=True)
-    return (
-        f'<div class="card-image-wrap" data-images="{imgs_attr}" data-index="0">'
-        f'<img src="{first}" alt="{alt}" class="card-image" loading="lazy" '
-        f'onerror="this.onerror=null;this.src=\'/images/update.png\';" '
-        f'onclick="openLightbox(event,this)">{nav}'
-        f"</div>"
-    )
-
-
-def pills_html(items) -> str:
-    return "".join(f'<span class="pill">{p}</span>' for p in items if p)
-
-
-def size_pill(r: dict) -> str:
-    v = (r.get("size") or "").strip()
-    if not v or v == "-":
-        return ""
-    try:
-        return f"{int(float(v)):,} sqft"
-    except ValueError:
-        return ""
 
 
 # ---------------------------------------------------------------------------
@@ -252,30 +176,6 @@ def unit_row(r: dict, rent: bool) -> str:
 
 def unit_card(r: dict) -> str:
     return unit_row(r, rent=True)
-
-
-def room_card(r: dict) -> str:
-    pills = pills_html([
-        esc(r.get("room_type")),
-        esc(r.get("bath_type")),
-        esc(r.get("furnishing")),
-        move_in_text(r.get("move_in_date")),
-    ])
-    name = esc(r.get("project_name"))
-    zone = esc(r.get("zone"))
-    wa_text = r.get("wa_text") or f"Hi Hani, I'm interested in a room at {r.get('project_name')}, {r.get('zone')}."
-    anchors = f'<div class="card-anchors">{esc(r.get("anchors"))}</div>' if r.get("anchors") else ""
-    return f'''<div class="card" id="{to_slug(r.get('project_name'), r.get('room_type'), r.get('price'))}">
-    {card_image(r)}
-    <div class="card-body">
-      <div><span class="card-badge badge-room">Room Rental</span>{coa_badge(r.get('code'), r.get('source_link'))}</div>
-      <div><div class="card-name">{name}</div><div class="card-zone">{zone}</div></div>
-      <div class="card-price">{fmt_price(r.get('price'))}<span> / month</span></div>
-      <div class="card-pills">{pills}</div>
-      {anchors}
-      <a href="{wa(wa_text)}" class="card-cta" target="_blank" rel="noopener noreferrer">\U0001F4AC Enquire on WhatsApp</a>
-    </div>
-  </div>'''
 
 
 def subsale_card(r: dict) -> str:
@@ -425,21 +325,20 @@ def _segment(rows, verb, unit_word, suffix, with_beds):
     return out + (f", {types}" if types else "") + "."
 
 
-def area_summary(place: str, units, rooms, subsales) -> str:
-    total = len(units) + len(rooms) + len(subsales)
+def area_summary(place: str, units, subsales) -> str:
+    total = len(units) + len(subsales)
     if not total:
         return (f"No listings in {place} at the moment. WhatsApp Hani to search "
                 f"for units that aren't listed yet.")
     parts = [f"{total} active listing{'s' if total != 1 else ''} in {place}."]
     parts.append(_segment(units, "for rent", "", " a month", True))
-    parts.append(_segment(rooms, "for rent", "room", " a month", False))
     parts.append(_segment(subsales, "for sale", "", "", False))
 
     # A few building names (highest demand first), the words people search for
     # ("Penduline (End Lot)" counts as Penduline; a name that's just the
     # area name, e.g. "Bandar Saujana Putra", is skipped)
     names, seen = [], {place.lower()}
-    for r in units + rooms + subsales:
+    for r in units + subsales:
         nm = re.sub(r"\s*\([^)]*\)\s*$", "", " ".join((r.get("project_name") or "").split()))
         if nm and nm.lower() not in seen:
             seen.add(nm.lower())
@@ -1133,19 +1032,16 @@ def process_area_file(path: Path, all_rows):
         and (r.get("status") in ("-", "", None))
     ]
     units = sort_by_demand([r for r in filtered if r.get("listing_type") == "rental"])
-    rooms = sort_by_demand([r for r in filtered if r.get("listing_type") == "room"])
     subsales = sort_by_demand([r for r in filtered if r.get("listing_type") == "subsale"])
 
     unit_html = "".join(unit_card(r) for r in units) if units else empty_html("No unit rentals available right now.")
-    room_html = "".join(room_card(r) for r in rooms) if rooms else empty_html("No room rentals available right now.")
     subsale_html = "".join(subsale_card(r) for r in subsales) if subsales else empty_html("No subsale listings available right now.")
 
     text = inject_grid(text, "grid-unit", unit_html)
-    text = inject_grid(text, "grid-room-tab", room_html)
     text = inject_grid(text, "grid-subsale", subsale_html)
 
     place = page_place_name(text, " / ".join(areas))
-    text = inject_summary(text, area_summary(place, units, rooms, subsales))
+    text = inject_summary(text, area_summary(place, units, subsales))
 
     # Only move the 'Last updated' date when the listings on this page really
     # changed -- re-running the build with the same CSV leaves the date alone,
@@ -1154,14 +1050,14 @@ def process_area_file(path: Path, all_rows):
         if url_fixed:
             path.write_text(text, encoding="utf-8")
         note = "URLs fixed, date kept" if url_fixed else "no change"
-        print(f"  {path.name}: {' / '.join(areas)} -> {len(units)} rental, {len(rooms)} room, {len(subsales)} subsale ({note})")
-        return units, rooms, subsales
+        print(f"  {path.name}: {' / '.join(areas)} -> {len(units)} rental, {len(subsales)} subsale ({note})")
+        return units, subsales
 
     import datetime
     text = stamp_dates(text, datetime.date.today())
     path.write_text(text, encoding="utf-8")
-    print(f"  {path.name}: {' / '.join(areas)} -> {len(units)} rental, {len(rooms)} room, {len(subsales)} subsale (updated, stamped {datetime.date.today().isoformat()})")
-    return units, rooms, subsales
+    print(f"  {path.name}: {' / '.join(areas)} -> {len(units)} rental, {len(subsales)} subsale (updated, stamped {datetime.date.today().isoformat()})")
+    return units, subsales
 
 
 # ---------------------------------------------------------------------------
@@ -1727,17 +1623,16 @@ def _segment_bm(rows, verb, unit_word, suffix, with_beds):
     return out + (f", {types}" if types else "") + "."
 
 
-def area_summary_bm(place, units, rooms, subsales) -> str:
-    total = len(units) + len(rooms) + len(subsales)
+def area_summary_bm(place, units, subsales) -> str:
+    total = len(units) + len(subsales)
     if not total:
         return (f"Tiada iklan di {place} buat masa ini. WhatsApp Hani untuk cari "
                 f"unit yang belum disenaraikan.")
     parts = [f"{total} iklan aktif di {place}."]
     parts.append(_segment_bm(units, "untuk disewa", "", " sebulan", True))
-    parts.append(_segment_bm(rooms, "untuk disewa", "bilik", " sebulan", False))
     parts.append(_segment_bm(subsales, "untuk dijual", "", "", False))
     names, seen = [], {place.lower()}
-    for r in units + rooms + subsales:
+    for r in units + subsales:
         nm = re.sub(r"\s*\([^)]*\)\s*$", "", " ".join((r.get("project_name") or "").split()))
         if nm and nm.lower() not in seen:
             seen.add(nm.lower())
@@ -1972,7 +1867,7 @@ def bm_page_text(en_text: str, slug: str, c: dict, summary: str) -> str:
 
 def build_bm_pages(area_results) -> list:
     """Write ms/area/<slug>.html for every area in bm_content.json.
-    area_results: {slug: (units, rooms, subsales)} from the English build."""
+    area_results: {slug: (units, subsales)} from the English build."""
     content = load_bm_content()
     if not content:
         return []
@@ -1984,9 +1879,9 @@ def build_bm_pages(area_results) -> list:
         if not en_path.exists() or slug not in area_results:
             print(f"  skip {slug}: no English page area/local/{slug}.html")
             continue
-        units, rooms, subsales = area_results[slug]
+        units, subsales = area_results[slug]
         text = bm_page_text(en_path.read_text(encoding="utf-8"), slug, c,
-                            area_summary_bm(c["place"], units, rooms, subsales))
+                            area_summary_bm(c["place"], units, subsales))
         out = BM_DIR / f"{slug}.html"
         old = out.read_text(encoding="utf-8") if out.exists() else None
         if text != old:
