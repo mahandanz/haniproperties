@@ -2484,6 +2484,256 @@ def process_lelong_page() -> None:
     print(f"  {LELONG_PATH.name}: {len(rows)} upcoming auction units ({'updated' if text != original else 'no change'})")
 
 
+
+# ---------------------------------------------------------------------------
+# Area guides (guides/<slug>.html): live price ranges (Dec 2026)
+#
+# Each guide's "Typical prices" section, and its "How much is rent in ...?"
+# FAQ (on the page and in the FAQPage schema), are rebuilt from the same
+# listings the matching area page shows (area_results), so the numbers stay
+# current. Ranges are the middle 60% of prices (20th-80th percentile), and a
+# group with fewer than 5 listings is left out.
+# The guide's 'Last updated' stamp and Article dateModified only move when
+# the price section really changed.
+# ---------------------------------------------------------------------------
+GUIDES_DIR = ROOT / "guides"
+PRICE_START, PRICE_END = "<!--PRICES_START-->", "<!--PRICES_END-->"
+
+# (label, property types in listings.csv "type" column)
+PRICE_GROUPS = [
+    ("Studio / SOHO", {"Studio", "SOHO"}),
+    ("Apartment / flat", {"Apartment", "Flat", "Apartment (Low Cost)"}),
+    ("Condominium / serviced residence", {"Condominium", "Service Residence", "Serviced Residence",
+                                          "Serviced Apartment", "Service Apartment", "Duplex", "Penthouse"}),
+    ("Terrace / townhouse", {"Terrace", "Townhouse", "Duplex Townhouse"}),
+    ("Semi-D / bungalow", {"Semi D", "Bungalow"}),
+]
+
+
+def _pct(vals, p):
+    vals = sorted(vals)
+    k = (len(vals) - 1) * p
+    lo, hi = int(k), min(int(k) + 1, len(vals) - 1)
+    return vals[lo] + (vals[hi] - vals[lo]) * (k - lo)
+
+
+def _rent_fmt(n):
+    return f"RM {int(round(n / 50.0) * 50):,}"
+
+
+def _sale_fmt(n):
+    n = round(n / 10000.0) * 10000
+    if n >= 1_000_000:
+        return f"RM {n / 1_000_000:.2f}".rstrip("0").rstrip(".") + "M"
+    return f"RM {int(n / 1000)}k"
+
+
+def _price_rows(rows, fmt):
+    out = []
+    for label, types in PRICE_GROUPS:
+        vals = [p for r in rows if (r.get("type") or "").strip() in types for p in [_num_price(r)] if p]
+        if len(vals) < 5:  # too few to show a fair range
+            continue
+        lo, hi = _pct(vals, .2), _pct(vals, .8)
+        a, b = fmt(lo), fmt(hi)
+        rng = a if a == b else f"{a} – {b.replace('RM ', '')}"
+        out.append((label, rng, len(vals)))
+    return out
+
+
+def _median(rows):
+    vals = [p for r in rows for p in [_num_price(r)] if p]
+    return (_pct(vals, .5), len(vals)) if vals else (None, 0)
+
+
+def guide_price_html(place, units, subsales, month):
+    E = esc
+    rent = _price_rows(units, _rent_fmt)
+    sale = _price_rows(subsales, _sale_fmt)
+    rmed, rn = _median(units)
+    smed, sn = _median(subsales)
+
+    def table(title, rows):
+        body = "".join(f"<tr><td>{E(l)}</td><td>{E(r)}</td><td>{n}</td></tr>" for l, r, n in rows)
+        return (f'<table>\n    <thead><tr><th>{title}</th><th>Typical range</th><th>Listings</th></tr></thead>\n'
+                f'    <tbody>{body}</tbody>\n  </table>\n  ')
+
+    facts = []
+    if rn >= 5:
+        facts.append(f"the median asking rent across {rn} rental listing{'s' if rn != 1 else ''} is "
+                     f"<strong>{_rent_fmt(rmed)} a month</strong>")
+    if sn >= 5:
+        facts.append(f"the median subsale asking price across {sn} unit{'s' if sn != 1 else ''} for sale is "
+                     f"<strong>{_sale_fmt(smed)}</strong>")
+    lead = (f"<p class=\"price-summary\">In {E(place)}, " + " and ".join(facts) +
+            f" (Hani Properties listings, {month}).</p>\n  ") if facts else ""
+    tables = (table("Rent (per month)", rent) if rent else "") + (table("Sale (subsale)", sale) if sale else "")
+    if not tables:
+        tables = f"<p>We don't have enough current listings in {E(place)} to show price ranges right now. WhatsApp Hani for the latest units.</p>\n  "
+    return (f'{PRICE_START}<h2>How much does it cost to rent or buy in {E(place)}?</h2>\n  '
+            f'{lead}'
+            f'<p>Ranges below are the middle of the asking prices for units listed with us in {month}. '
+            f'They are a guide, not a valuation: condition, furnishing, floor and exact location all move the price.</p>\n\n  '
+            f'{tables}'
+            f'<p class="note">Based on Hani Properties listings, {month}. Updated automatically as listings change.</p>{PRICE_END}')
+
+
+def guide_rent_answer(place, units, month):
+    rows = _price_rows(units, _rent_fmt)
+    med, n = _median(units)
+    if n < 5:
+        return (f"Hani Properties has too few rental listings in {place} right now to give a reliable range. "
+                f"WhatsApp Hani at 012-545 9182 for the latest units.")
+    parts = [f"{l}: {r}" for l, r, _ in rows]
+    s = f"Based on {n} rental listing{'s' if n != 1 else ''} with Hani Properties in {month}, the median asking rent in {place} is {_rent_fmt(med)} a month."
+    if parts:
+        s += " Typical ranges: " + "; ".join(parts) + "."
+    return s
+
+
+
+def guide_movein_answer(place, units, month):
+    med, n = _median(units)
+    if n < 5:
+        return (f"Most Malaysian tenancies ask for 2 months' security deposit, 1 month's advance rent and half a month's "
+                f"utility deposit (the 2+1+0.5 rule), so plan for about 3.5 months' rent upfront. "
+                f"We have too few rental listings in {place} right now to give a typical figure.")
+    total = med * 3.5
+    return (f"Most tenancies ask for 2 months' security deposit, 1 month's advance rent and half a month's utility deposit "
+            f"(the 2+1+0.5 rule), about 3.5 months' rent upfront. At the median asking rent in {place} of "
+            f"{_rent_fmt(med)} a month (Hani Properties listings, {month}), that is about {_rent_fmt(total)} before any "
+            f"agent fee or stamp duty on the tenancy agreement.")
+
+
+def guide_sale_answer(place, subsales, month, terrace_only=False):
+    rows = _price_rows(subsales, _sale_fmt)
+    if terrace_only:
+        rows = [x for x in rows if x[0].startswith("Terrace")]
+    med, n = _median(subsales)
+    if not rows:
+        return (f"We have too few units for sale in {place} right now to give a reliable range. "
+                f"WhatsApp Hani at 012-545 9182 for the latest units.")
+    parts = "; ".join(f"{l}: {r} ({c} listings)" for l, r, c in rows)
+    lead = (f"The median subsale asking price in {place} is {_sale_fmt(med)} across {n} units. " if n >= 5 and not terrace_only else "")
+    return f"{lead}Typical asking prices from Hani Properties listings in {month}: {parts}."
+
+
+def _tenure_split(subsales):
+    t = [(r.get("tenure") or "").strip().lower() for r in subsales]
+    fh, lh = t.count("freehold"), t.count("leasehold")
+    return fh, lh
+
+
+def guide_tenure_answer(place, subsales, month):
+    fh, lh = _tenure_split(subsales)
+    n = fh + lh
+    if n < 5:
+        return (f"{place} has both freehold and leasehold property. Always check the title on the land search before you "
+                f"pay a booking fee, because tenure affects financing and resale.")
+    pct = round(fh * 100 / n)
+    return (f"Both. Of {n} subsale listings in {place} with Hani Properties in {month} where tenure is stated, "
+            f"{pct}% are freehold and {100 - pct}% leasehold. Always check the title on the land search before you pay "
+            f"a booking fee, because tenure affects financing and resale.")
+
+
+def guide_quick_items(place, units, subsales, month):
+    E = esc
+    items = []
+    rmed, rn = _median(units)
+    smed, sn = _median(subsales)
+    if rn >= 5:
+        items.append(f"<li><strong>Median rent:</strong> {_rent_fmt(rmed)} a month ({rn} rental listings, {month}).</li>")
+        items.append(f"<li><strong>Move-in cost:</strong> about {_rent_fmt(rmed * 3.5)} upfront at that rent (2+1+0.5 deposit rule).</li>")
+    if sn >= 5:
+        items.append(f"<li><strong>Median subsale price:</strong> {_sale_fmt(smed)} ({sn} units for sale, {month}).</li>")
+    fh, lh = _tenure_split(subsales)
+    if fh + lh >= 5:
+        items.append(f"<li><strong>Tenure:</strong> {round(fh * 100 / (fh + lh))}% of units for sale are freehold.</li>")
+    return "".join(items)
+
+
+QUICK_START, QUICK_END = "<!--QUICK_LIVE_START-->", "<!--QUICK_LIVE_END-->"
+_QUICK = re.compile(re.escape(QUICK_START) + r".*?" + re.escape(QUICK_END), re.S)
+
+_PRICE_OLD = re.compile(r'<h2>Typical prices</h2>.*?<p class="note">.*?</p>', re.S)
+_PRICE_NEW = re.compile(re.escape(PRICE_START) + r".*?" + re.escape(PRICE_END), re.S)
+
+
+def process_guides(area_results):
+    import json, datetime
+    from html import unescape as html_unescape
+    if not GUIDES_DIR.exists():
+        return
+    today = datetime.date.today()
+    month = today.strftime("%B %Y")
+    print(f"\nProcessing {len(list(GUIDES_DIR.glob('*.html')))} area guides (live prices)...")
+    for path in sorted(GUIDES_DIR.glob("*.html")):
+        res = area_results.get(path.stem)
+        if not res:
+            print(f"  {path.name}: no matching area page, skipped")
+            continue
+        units, subsales = res
+        text = original = path.read_text(encoding="utf-8")
+        m = re.search(r"<h1>Living in (.*?)</h1>", text)
+        place = (m.group(1) if m else path.stem.replace("-", " ").title()).replace("&amp;", "&")
+
+        block = guide_price_html(place, units, subsales, month)
+        if _PRICE_NEW.search(text):
+            text = _PRICE_NEW.sub(lambda _: block, text, count=1)
+        elif _PRICE_OLD.search(text):
+            text = _PRICE_OLD.sub(lambda _: block, text, count=1)
+        else:
+            print(f"  {path.name}: price section not found, skipped")
+            continue
+
+        # quick-answer box (only on guides that have the markers)
+        text = _QUICK.sub(lambda _: QUICK_START + guide_quick_items(place, units, subsales, month) + QUICK_END,
+                          text, count=1)
+
+        # live FAQ answers, matched by how the question starts
+        live = [
+            (lambda q: q.startswith("How much is rent in"), guide_rent_answer(place, units, month)),
+            (lambda q: q.startswith("How much do I need to move into a rental in"), guide_movein_answer(place, units, month)),
+            (lambda q: q.startswith("Is property in") and "freehold" in q, guide_tenure_answer(place, subsales, month)),
+            (lambda q: q.startswith("How much does a terrace house cost in"), guide_sale_answer(place, subsales, month, True)),
+            (lambda q: q.startswith("How much does a house cost in") or q.startswith("How much does it cost to buy in"),
+             guide_sale_answer(place, subsales, month)),
+        ]
+        def _live_for(q):
+            for test, ans in live:
+                if test(q):
+                    return ans
+            return None
+        # visible FAQ answers
+        def _vis(mm):
+            ans = _live_for(html_unescape(mm.group(2)))
+            return mm.group(0) if ans is None else mm.group(1) + esc(ans) + mm.group(3)
+        text = re.sub(r"(<summary>([^<]*)</summary>\s*<p>).*?(</p>)", _vis, text, flags=re.S)
+        # schema FAQ answers
+        for mm in reversed(_json_ld_blocks(text)):
+            try:
+                d = json.loads(mm.group(2))
+            except ValueError:
+                continue
+            if d.get("@type") != "FAQPage":
+                continue
+            for q in d.get("mainEntity", []):
+                ans = _live_for(str(q.get("name", "")))
+                if ans is not None:
+                    q["acceptedAnswer"] = {"@type": "Answer", "text": ans}
+            text = text[:mm.start(2)] + json.dumps(d, ensure_ascii=False) + text[mm.end(2):]
+
+        if text == original:
+            print(f"  {path.name}: prices unchanged")
+            continue
+        # prices changed: move the freshness stamps
+        text = re.sub(r'(<div class="hero-stamp">Last updated: )[^<]*(</div>)',
+                      lambda mm: mm.group(1) + f"{today.day} {today.strftime('%b %Y')}" + mm.group(2), text, count=1)
+        text = re.sub(r'("dateModified": ")\d{4}-\d{2}-\d{2}(")', rf"\g<1>{today.isoformat()}\g<2>", text)
+        path.write_text(text, encoding="utf-8")
+        print(f"  {path.name}: {len(units)} rental, {len(subsales)} subsale -> prices updated")
+
+
 def main():
     if not LISTINGS_CSV.exists():
         print(f"ERROR: {LISTINGS_CSV} not found", file=sys.stderr)
@@ -2521,6 +2771,9 @@ def main():
 
     # Bahasa Malaysia copies of the area pages listed in bm_content.json
     bm_files = build_bm_pages(area_results)
+
+    # Live price ranges + rent FAQ in the area guides (guides/*.html)
+    process_guides(area_results)
 
     # Only real area pages go in the sitemap -- stray files in area/local/
     # (e.g. search.html) are left out.
