@@ -991,6 +991,17 @@ def fix_area_urls(text: str, path: Path) -> str:
 # Both are housekeeping, so they never move the page's 'Last updated' date.
 # ---------------------------------------------------------------------------
 HOME_BUSINESS_ID = "https://haniproperties.com/#business"
+# The business as shown on every area page: same @id as the homepage, with
+# the core contact fields Google's Local business check looks for.
+HOME_BUSINESS = {
+    "@type": "RealEstateAgent", "@id": HOME_BUSINESS_ID,
+    "name": "Hani Properties", "url": "https://haniproperties.com/",
+    "telephone": "+60125459182",
+    "image": "https://haniproperties.com/og-cover.jpg",
+    "priceRange": "Free to enquire",
+    "address": {"@type": "PostalAddress", "addressLocality": "Shah Alam",
+                "addressRegion": "Selangor", "addressCountry": "MY"},
+}
 EN_FAQ_RE = re.compile(r"<!--EN_FAQ_START-->.*?<!--EN_FAQ_END-->\n?\s*", re.S)
 
 
@@ -1015,7 +1026,12 @@ def apply_aeo_area(text: str) -> str:
         for i, node in enumerate(graph):
             ty = node.get("@type")
             is_agent = ty == "RealEstateAgent" or (isinstance(ty, list) and "RealEstateAgent" in ty)
-            if not is_agent or node.get("@id") == HOME_BUSINESS_ID:
+            if not is_agent:
+                continue
+            if node.get("@id") == HOME_BUSINESS_ID:
+                if node != HOME_BUSINESS:  # refresh an older pointer node
+                    graph[i] = dict(HOME_BUSINESS)
+                    changed = True
                 continue
             served = node.get("areaServed") or {}
             # areaServed may be one place or a list (e.g. Kajang & Bangi)
@@ -1034,8 +1050,7 @@ def apply_aeo_area(text: str) -> str:
             if page is not None:
                 page["about"] = place
                 page["publisher"] = {"@id": HOME_BUSINESS_ID}
-            graph[i] = {"@type": "RealEstateAgent", "@id": HOME_BUSINESS_ID,
-                        "name": "Hani Properties", "url": "https://haniproperties.com/"}
+            graph[i] = dict(HOME_BUSINESS)
             changed = True
         if changed:
             new = json.dumps(d, ensure_ascii=False)
