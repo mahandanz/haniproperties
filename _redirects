@@ -356,6 +356,10 @@
 /rental/local/subang-jaya.html  /area/local/subang-jaya.html  301
 /rental/local/sungai-buloh.html  /area/local/sungai-buloh.html  301
 
+# Old lelong guides (removed Nov 2026) -> live lelong page
+/lelong/guide_lelong_reserve_vs_market_value.html  /lelong.html  301
+/lelong/guide_lelong_property_malaysia.html  /lelong.html  301
+
 # Any other old area URL -> area directory
 /subsale/:state/*  /kawasan.html  301
 /rental/:state/*  /kawasan.html  301

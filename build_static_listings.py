@@ -980,6 +980,80 @@ def fix_area_urls(text: str, path: Path) -> str:
     return text
 
 
+# ---------------------------------------------------------------------------
+# AEO housekeeping for English area pages (Dec 2026)
+#   1. Visible FAQ: the FAQPage schema's Q&A is also printed on the page (just
+#      above the WhatsApp band), so the schema matches what visitors and AI
+#      engines can read. Rebuilt every run from the schema, between markers.
+#   2. One business entity: the page's RealEstateAgent node becomes a pointer
+#      to the homepage business (https://haniproperties.com/#business), and
+#      the area itself (name + geo) moves to CollectionPage.about as a Place.
+# Both are housekeeping, so they never move the page's 'Last updated' date.
+# ---------------------------------------------------------------------------
+HOME_BUSINESS_ID = "https://haniproperties.com/#business"
+EN_FAQ_RE = re.compile(r"<!--EN_FAQ_START-->.*?<!--EN_FAQ_END-->\n?\s*", re.S)
+
+
+def apply_aeo_area(text: str) -> str:
+    import json
+    text = EN_FAQ_RE.sub("", text)
+    faq = []
+    for m in reversed(_json_ld_blocks(text)):
+        try:
+            d = json.loads(m.group(2))
+        except ValueError:
+            continue
+        if d.get("@type") == "FAQPage":
+            faq = [(q.get("name", ""), (q.get("acceptedAnswer") or {}).get("text", ""))
+                   for q in d.get("mainEntity", [])]
+            continue
+        if "@graph" not in d:
+            continue
+        graph = d["@graph"]
+        page = next((n for n in graph if n.get("@type") == "CollectionPage"), None)
+        changed = False
+        for i, node in enumerate(graph):
+            ty = node.get("@type")
+            is_agent = ty == "RealEstateAgent" or (isinstance(ty, list) and "RealEstateAgent" in ty)
+            if not is_agent or node.get("@id") == HOME_BUSINESS_ID:
+                continue
+            served = node.get("areaServed") or {}
+            # areaServed may be one place or a list (e.g. Kajang & Bangi)
+            served = served if isinstance(served, list) else [served]
+            locality = (node.get("address") or {}).get("addressLocality", "")
+            places = []
+            for a in served:
+                name = a.get("name", "") if isinstance(a, dict) else str(a)
+                if name:
+                    places.append({"@type": "Place", "name": name})
+            if not places:
+                places = [{"@type": "Place", "name": locality}]
+            if node.get("geo"):
+                places[0]["geo"] = node["geo"]
+            place = places[0] if len(places) == 1 else places
+            if page is not None:
+                page["about"] = place
+                page["publisher"] = {"@id": HOME_BUSINESS_ID}
+            graph[i] = {"@type": "RealEstateAgent", "@id": HOME_BUSINESS_ID,
+                        "name": "Hani Properties", "url": "https://haniproperties.com/"}
+            changed = True
+        if changed:
+            new = json.dumps(d, ensure_ascii=False)
+            text = text[:m.start(2)] + new + text[m.end(2):]
+    if faq:
+        place = page_place_name(text, "this area")
+        items = "".join(
+            f'<details style="border-bottom:1px solid #e3ddd0;padding:12px 0">'
+            f'<summary style="cursor:pointer;font-weight:700;color:#1B4D35;font-size:15px">{esc(q)}</summary>'
+            f'<p style="margin:8px 0 0;color:#4a4540;font-size:14px;line-height:1.6">{esc(a)}</p></details>'
+            for q, a in faq)
+        block = (f'<!--EN_FAQ_START--><section class="en-faq" style="margin:32px 0 8px">'
+                 f'<h2 style="font-family:Lora,serif;color:#1B4D35;font-size:22px;margin:0 0 6px">'
+                 f'Common Questions: Property in {esc(place)}</h2>{items}</section><!--EN_FAQ_END-->\n  ')
+        text = text.replace('<div class="cta-band">', block + '<div class="cta-band">', 1)
+    return text
+
+
 def process_area_file(path: Path, all_rows):
     text = path.read_text(encoding="utf-8")
     # A page may define a single AREA, a multi-value AREAS list, or both
@@ -1003,6 +1077,8 @@ def process_area_file(path: Path, all_rows):
     text = add_area_pager(text)
     # Text-only unit rows instead of photo cards (housekeeping)
     text = apply_row_layout(text, path.name)
+    # Visible FAQ + single business entity in schema (AEO housekeeping)
+    text = apply_aeo_area(text)
     url_fixed = text != path.read_text(encoding="utf-8")
     original = text
 
@@ -1742,7 +1818,7 @@ def _json_ld_blocks(text):
 def bm_page_text(en_text: str, slug: str, c: dict, summary: str) -> str:
     import json
     from urllib.parse import quote
-    t = en_text
+    t = EN_FAQ_RE.sub("", en_text)
     place = c["place"]
     E = esc  # html-escape BM text going into the page
 
