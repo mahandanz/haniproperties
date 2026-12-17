@@ -405,6 +405,10 @@
           <label class="field-label"><span data-bm="Nama Syarikat" data-en="Company Name">Company Name</span><span class="req">*</span></label>
           <input class="field-input" type="text" id="empCompany" data-ph-bm="Contoh: Petronas" data-ph-en="e.g. Petronas" placeholder="e.g. Petronas">
         </div>
+        <div class="field-group emp-sub" id="empPositionGroup" style="display:none">
+          <label class="field-label"><span data-bm="Jawatan" data-en="Position">Position</span><span class="req">*</span></label>
+          <input class="field-input" type="text" id="empPosition" data-ph-bm="Contoh: Eksekutif Akaun" data-ph-en="e.g. Account Executive" placeholder="e.g. Account Executive">
+        </div>
         <!-- Self-employed only -->
         <div class="field-group emp-sub" id="empBusinessGroup" style="display:none">
           <label class="field-label"><span data-bm="Jenis Perniagaan" data-en="What Business?">What Business?</span><span class="req">*</span></label>
@@ -938,8 +942,10 @@ function applyEmployment() {
   const cur = current();
   const isProspect = !!cur && cur.role === 'prospect';
   document.getElementById('empCompanyGroup').style.display = v === 'employed' ? '' : 'none';
+  document.getElementById('empPositionGroup').style.display = v === 'employed' ? '' : 'none';
   document.getElementById('empBusinessGroup').style.display = v === 'self' ? '' : 'none';
   document.getElementById('empCompany').required = isProspect && v === 'employed';
+  document.getElementById('empPosition').required = isProspect && v === 'employed';
   document.getElementById('empBusiness').required = isProspect && v === 'self';
 }
 document.querySelectorAll('input[name="emp_status"]').forEach(r => r.addEventListener('change', applyEmployment));
@@ -1036,11 +1042,11 @@ form.addEventListener('submit', (e) => {
     const T = bm
       ? { hi: 'Hi Hani, saya sedang mencari rumah sewa. Ni profile saya', p: 'PROFIL', u: 'UNIT PILIHAN', o: 'LAIN-LAIN',
           name: 'Nama', nat: 'Warganegara', from: 'Negara asal', pass: 'Jenis pas', passExp: 'Pas sah hingga', rel: 'Agama', mar: 'Status', occ: 'Penghuni', occAdults: 'dewasa', occKids: 'kanak-kanak',
-          job: 'Pekerjaan', employed: 'Makan gaji', selfEmp: 'Bekerja sendiri', company: 'Syarikat', biz: 'Perniagaan', spouse: 'Pekerjaan pasangan', work: 'Lokasi kerja', looking: 'Mencari', rent: 'Sewa', areas: 'Kawasan', budget: 'Budget',
+          job: 'Pekerjaan', employed: 'Makan gaji', selfEmp: 'Bekerja sendiri', company: 'Syarikat', position: 'Jawatan', biz: 'Perniagaan', spouse: 'Pekerjaan pasangan', work: 'Lokasi kerja', looking: 'Mencari', rent: 'Sewa', areas: 'Kawasan', budget: 'Budget',
           type: 'Jenis', furn: 'Perabot', bed: 'Bilik tidur', park: 'Parkir', movein: 'Tarikh masuk', ten: 'Tempoh sewa', pets: 'Haiwan', dep: 'Deposit sedia' }
       : { hi: 'Hi Hani, I\'m looking for a place to rent. Here\'s my profile', p: 'PROFILE', u: 'PREFERRED UNIT', o: 'OTHERS',
           name: 'Name', nat: 'Nationality', from: 'Country', pass: 'Pass type', passExp: 'Pass valid until', rel: 'Religion', mar: 'Marital status', occ: 'Occupants', occAdults: 'adults', occKids: 'kids',
-          job: 'Occupation', employed: 'Employed', selfEmp: 'Self-employed', company: 'Company', biz: 'Business', spouse: 'Spouse\'s occupation', work: 'Work location', looking: 'Looking to', rent: 'Rent', areas: 'Area(s)', budget: 'Budget',
+          job: 'Occupation', employed: 'Employed', selfEmp: 'Self-employed', company: 'Company', position: 'Position', biz: 'Business', spouse: 'Spouse\'s occupation', work: 'Work location', looking: 'Looking to', rent: 'Rent', areas: 'Area(s)', budget: 'Budget',
           type: 'Type', furn: 'Furnishing', bed: 'Bedrooms', park: 'Parking', movein: 'Move-in date', ten: 'Tenancy period', pets: 'Pets', dep: 'Deposit ready' };
     lines.push(T.hi);
     head(T.p);
@@ -1059,6 +1065,7 @@ form.addEventListener('submit', (e) => {
     if (emp === 'employed') {
       add(T.job, T.employed);
       add(T.company, val('empCompany'));
+      add(T.position, val('empPosition'));
     } else if (emp === 'self') {
       add(T.job, T.selfEmp);
       add(T.biz, val('empBusiness'));
