@@ -119,6 +119,12 @@
     .lelong-block .block-title{color:#CF6420}
     .lelong-block > .field-group:last-child{margin-bottom:0}
     .conditional-block .sub-block .two:last-child > .field-group:nth-last-child(-n+2){margin-bottom:0}
+    /* Loan pre-screening estimate (inside Buy form) */
+    .loan-est{display:none;background:#e8f4ed;border:1px solid #cfe5d7;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.6;color:#1B4D35;margin:4px 0 0}
+    .loan-est.visible{display:block}
+    .loan-est .est-note{display:block;font-size:11.5px;color:#7a7268;margin-top:6px}
+    .loan-est .fit-tight{color:#CF6420}
+    .loan-est .fit-low{color:#bf5533}
 
     /* Step 1: big choice cards */
     .choice-wrap{margin-bottom:24px}
@@ -565,35 +571,15 @@
               </select>
               <p class="field-hint" data-bm="Biasanya 5–10% harga rizab, dibayar sebelum hari lelong. Campur kos guaman, setem, tunggakan & baik pulih." data-en="Usually 5–10% of the reserve price, paid before auction day. Plus legal fees, stamp duty, arrears & repairs.">Usually 5–10% of the reserve price, paid before auction day. Plus legal fees, stamp duty, arrears & repairs.</p>
             </div>
-            <div class="two">
-              <div class="field-group">
-                <label class="field-label"><span data-bm="Cara bayar baki" data-en="How to pay the balance">How to pay the balance</span><span class="req">*</span></label>
-                <select data-lelong-req class="field-input" id="lelPay">
-                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
-                  <option value="cash" data-bm="Tunai penuh" data-en="Full cash">Full cash</option>
-                  <option value="pre" data-bm="Loan – sudah pre-approved" data-en="Loan – pre-approved">Loan – pre-approved</option>
-                  <option value="loan" data-bm="Loan – belum mohon" data-en="Loan – not applied yet">Loan – not applied yet</option>
-                  <option value="unsure" data-bm="Belum pasti" data-en="Not sure">Not sure</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label class="field-label" data-bm="Rekod CCRIS / CTOS" data-en="CCRIS / CTOS record">CCRIS / CTOS record</label>
-                <select class="field-input" id="lelCredit">
-                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
-                  <option value="clean" data-bm="Bersih" data-en="Clean">Clean</option>
-                  <option value="minor" data-bm="Ada isu kecil" data-en="Minor issues">Minor issues</option>
-                  <option value="unchecked" data-bm="Belum semak" data-en="Not checked">Not checked</option>
-                </select>
-              </div>
-              <div class="field-group" style="grid-column:1/-1">
-                <label class="field-label" data-bm="Pengalaman lelong" data-en="Auction experience">Auction experience</label>
-                <select class="field-input" id="lelExp">
-                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
-                  <option value="bought" data-bm="Pernah beli" data-en="Bought before">Bought before</option>
-                  <option value="bid" data-bm="Pernah bida, tak menang" data-en="Bid before, didn't win">Bid before, didn't win</option>
-                  <option value="first" data-bm="Kali pertama" data-en="First time">First time</option>
-                </select>
-              </div>
+            <!-- payment method + CCRIS now asked once, in the Financing section below -->
+            <div class="field-group">
+              <label class="field-label" data-bm="Pengalaman lelong" data-en="Auction experience">Auction experience</label>
+              <select class="field-input" id="lelExp">
+                <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                <option value="bought" data-bm="Pernah beli" data-en="Bought before">Bought before</option>
+                <option value="bid" data-bm="Pernah bida, tak menang" data-en="Bid before, didn't win">Bid before, didn't win</option>
+                <option value="first" data-bm="Kali pertama" data-en="First time">First time</option>
+              </select>
             </div>
 
             <p class="block-title" data-bm="Faham Risiko Lelong?" data-en="Understand the Risks?">Understand the Risks?</p>
@@ -662,6 +648,108 @@
                 <option data-bm="Baru tengok-tengok" data-en="Just exploring">Just exploring</option>
               </select>
             </div>
+          </div>
+
+          <!-- ===== Financing / loan pre-screening ===== -->
+          <p class="block-title" data-bm="Pembiayaan" data-en="Financing">Financing</p>
+          <div class="field-group">
+            <label class="field-label"><span data-bm="Cara Bayar" data-en="How Will You Pay?">How Will You Pay?</span><span class="req">*</span></label>
+            <select data-req="buyer" class="field-input" id="buyPay">
+              <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+              <option value="loan" data-bm="Loan bank – belum mohon" data-en="Bank loan – not applied yet">Bank loan – not applied yet</option>
+              <option value="pre" data-bm="Loan bank – sudah pre-approved" data-en="Bank loan – pre-approved">Bank loan – pre-approved</option>
+              <option value="cash" data-bm="Tunai penuh" data-en="Full cash">Full cash</option>
+              <option value="unsure" data-bm="Belum pasti" data-en="Not sure">Not sure</option>
+            </select>
+            <p class="field-hint" data-bm="Jawab beberapa soalan ringkas dan kami anggarkan kelayakan loan anda. Tiada semakan kredit dibuat." data-en="Answer a few quick questions and we'll estimate your loan eligibility. No credit check is done.">Answer a few quick questions and we'll estimate your loan eligibility. No credit check is done.</p>
+          </div>
+
+          <div class="sub-block" id="loanBlock">
+            <div class="field-group" id="buyApprovedGroup" style="display:none">
+              <label class="field-label" data-bm="Jumlah Loan Diluluskan (RM)" data-en="Approved Loan Amount (RM)">Approved Loan Amount (RM)</label>
+              <input class="field-input" type="number" min="0" inputmode="numeric" id="buyApproved" data-ph-bm="Contoh: 400000" data-ph-en="e.g. 400000" placeholder="e.g. 400000">
+            </div>
+            <div class="two">
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Jenis Pekerjaan" data-en="Employment">Employment</span><span class="req">*</span></label>
+                <select data-loan-req class="field-input" id="buyEmp">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option value="perm" data-bm="Tetap (permanent)" data-en="Permanent">Permanent</option>
+                  <option value="contract" data-bm="Kontrak" data-en="Contract">Contract</option>
+                  <option value="self" data-bm="Bekerja sendiri" data-en="Self-employed">Self-employed</option>
+                  <option value="other" data-bm="Pesara / lain-lain" data-en="Retired / other">Retired / other</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Tempoh Kerja/Bisnes Sekarang" data-en="Time in Current Job/Business">Time in Current Job/Business</span><span class="req">*</span></label>
+                <select data-loan-req class="field-input" id="buyYears">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option value="lt1" data-bm="Bawah 1 tahun" data-en="Under 1 year">Under 1 year</option>
+                  <option value="1to2" data-bm="1 – 2 tahun" data-en="1 – 2 years">1 – 2 years</option>
+                  <option value="2plus" data-bm="Lebih 2 tahun" data-en="Over 2 years">Over 2 years</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Umur" data-en="Age">Age</span><span class="req">*</span></label>
+                <input data-loan-req class="field-input" type="number" min="18" max="75" inputmode="numeric" id="buyAge" data-ph-bm="Contoh: 32" data-ph-en="e.g. 32" placeholder="e.g. 32">
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Loan Rumah Sedia Ada" data-en="Existing Housing Loans">Existing Housing Loans</span><span class="req">*</span></label>
+                <select data-loan-req class="field-input" id="buyLoans">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option value="0" data-bm="Tiada" data-en="None">None</option>
+                  <option value="1" data-bm="1" data-en="1">1</option>
+                  <option value="2" data-bm="2 atau lebih" data-en="2 or more">2 or more</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label"><span data-bm="Gaji Kasar Sebulan (RM)" data-en="Gross Monthly Income (RM)">Gross Monthly Income (RM)</span><span class="req">*</span></label>
+              <input data-loan-req class="field-input" type="number" min="0" inputmode="numeric" id="buyIncome" data-ph-bm="Contoh: 6000" data-ph-en="e.g. 6000" placeholder="e.g. 6000">
+              <p class="field-hint" data-bm="Sebelum tolak KWSP & cukai, termasuk elaun tetap. Bekerja sendiri: purata pendapatan sebulan ikut Borang B." data-en="Before EPF & tax, including fixed allowances. Self-employed: average monthly income as per Form B.">Before EPF & tax, including fixed allowances. Self-employed: average monthly income as per Form B.</p>
+            </div>
+            <div class="field-group">
+              <label class="field-label"><span data-bm="Komitmen Bulanan (RM)" data-en="Monthly Commitments (RM)">Monthly Commitments (RM)</span><span class="req">*</span></label>
+              <input data-loan-req class="field-input" type="number" min="0" inputmode="numeric" id="buyCommit" data-ph-bm="Contoh: 1200 (isi 0 jika tiada)" data-ph-en="e.g. 1200 (enter 0 if none)" placeholder="e.g. 1200 (enter 0 if none)">
+              <p class="field-hint" data-bm="Jumlah bayaran bulanan: loan kereta, PTPTN, personal loan, kad kredit, loan rumah sedia ada." data-en="Total monthly payments: car loan, PTPTN, personal loan, credit cards, existing home loans.">Total monthly payments: car loan, PTPTN, personal loan, credit cards, existing home loans.</p>
+            </div>
+            <div class="two">
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Mohon Bersama (Joint)?" data-en="Joint Applicant?">Joint Applicant?</span><span class="req">*</span></label>
+                <select data-loan-req class="field-input" id="buyJoint">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option value="no" data-bm="Tidak, seorang" data-en="No, just me">No, just me</option>
+                  <option value="yes" data-bm="Ya, dengan pasangan/keluarga" data-en="Yes, with spouse/family">Yes, with spouse/family</option>
+                </select>
+              </div>
+              <div class="field-group" id="buyJointIncomeGroup" style="display:none">
+                <label class="field-label"><span data-bm="Gaji Kasar Co-applicant (RM)" data-en="Co-applicant Gross Income (RM)">Co-applicant Gross Income (RM)</span><span class="req">*</span></label>
+                <input class="field-input" type="number" min="0" inputmode="numeric" id="buyJointIncome" data-ph-bm="Contoh: 4000" data-ph-en="e.g. 4000" placeholder="e.g. 4000">
+              </div>
+            </div>
+            <div class="two">
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Rekod CCRIS / CTOS" data-en="CCRIS / CTOS Record">CCRIS / CTOS Record</span><span class="req">*</span></label>
+                <select data-loan-req class="field-input" id="buyCredit">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option value="clean" data-bm="Bersih" data-en="Clean">Clean</option>
+                  <option value="late" data-bm="Pernah lewat bayar" data-en="Some late payments">Some late payments</option>
+                  <option value="akpk" data-bm="AKPK / tindakan undang-undang" data-en="AKPK / legal action">AKPK / legal action</option>
+                  <option value="unchecked" data-bm="Belum semak" data-en="Not checked">Not checked</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-bm="Duit Muka 10% Sedia?" data-en="10% Down Payment Ready?">10% Down Payment Ready?</span><span class="req">*</span></label>
+                <select data-loan-req class="field-input" id="buyDown">
+                  <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+                  <option value="ready" data-bm="Ya, sedia" data-en="Yes, ready">Yes, ready</option>
+                  <option value="partly" data-bm="Sebahagian" data-en="Partly">Partly</option>
+                  <option value="none" data-bm="Belum ada" data-en="Not yet">Not yet</option>
+                </select>
+              </div>
+            </div>
+            <p class="field-hint" style="margin-top:-12px;margin-bottom:14px" data-bm="Sediakan juga duit untuk kos guaman & duti setem (pembeli rumah pertama mungkin layak pengecualian)." data-en="Also set aside money for legal fees & stamp duty (first-home buyers may qualify for exemptions).">Also set aside money for legal fees & stamp duty (first-home buyers may qualify for exemptions).</p>
+            <div class="loan-est" id="loanEst" aria-live="polite"></div>
           </div>
         </div>
 
@@ -922,6 +1010,7 @@ function applyRole(fromClick) {
   applyNationality();
   applyEmployment();
   applyLelong();
+  applyLoan();
 
   if (fromClick) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -967,12 +1056,120 @@ document.getElementById('buyLelong').addEventListener('change', applyLelong);
 // (L1 = hot, L2 = warm, L3 = cold) so the buyer never sees "cold".
 function lelongGrade() {
   const v = id => document.getElementById(id).value;
-  const cash = v('lelCash'), pay = v('lelPay'), credit = v('lelCredit'), when = document.getElementById('buyTimeline').selectedIndex;
+  // payment method + credit record now come from the shared Financing section
+  const cash = v('lelCash'), pay = v('buyPay'), credit = v('buyCredit'), when = document.getElementById('buyTimeline').selectedIndex;
   const risksOk = v('lelAsIs') === 'ok' && v('lelDeadline') === 'ok' && v('lelArrears') !== 'no';
   // buyTimeline options: 1 = within 3 months, 2 = 3-6, 3 = 6-12, 4 = just exploring
   if (cash === 'none' || pay === 'unsure' || v('lelArrears') === 'no' || when === 4) return 'L3';
-  if (cash === 'ready' && (pay === 'cash' || pay === 'pre') && credit !== 'minor' && risksOk && when === 1) return 'L1';
+  if (cash === 'ready' && (pay === 'cash' || pay === 'pre') && credit !== 'late' && credit !== 'akpk' && risksOk && when === 1) return 'L1';
   return 'L2';
+}
+
+// ============================================================
+// LOAN PRE-SCREENING (Buy form): rough DSR-based estimate.
+// Assumptions are on the conservative side. Tweak them to match
+// what your panel bankers are actually approving.
+// ============================================================
+const LOAN = {
+  NET_RATIO: 0.80,   // gross → net pay (EPF 11%, SOCSO/EIS, PCB)
+  DSR_LOW: 0.60,     // max DSR when net income is below DSR_SWITCH
+  DSR_HIGH: 0.70,    // max DSR at/above DSR_SWITCH
+  DSR_SWITCH: 5000,  // RM net per month
+  RATE: 0.043,       // yearly interest rate used for the estimate
+  MAX_AGE: 70,       // loan must end by this age
+  MAX_TENURE: 35,    // years
+  MARGIN: 0.90,      // 1st & 2nd housing loan
+  MARGIN_3RD: 0.70   // 3rd housing loan onwards
+};
+const SHOW_LOAN_ESTIMATE = true; // false = hide the live box on the form (estimate still goes in the WhatsApp message)
+const BUY_BUDGET_MIN = { 'Under RM300k': 0, 'RM300k - RM500k': 300000, 'RM500k - RM700k': 500000, 'RM700k - RM1M': 700000, 'Above RM1M': 1000000 };
+const fmtRM = v => 'RM' + Math.round(v).toLocaleString('en-MY');
+
+function loanOn() {
+  const cur = current();
+  const pay = document.getElementById('buyPay').value;
+  return !!cur && cur.role === 'buyer' && (pay === 'loan' || pay === 'pre' || pay === 'unsure');
+}
+function loanEstimate() {
+  const n = id => parseFloat(document.getElementById(id).value) || 0;
+  const joint = document.getElementById('buyJoint').value === 'yes';
+  const gross = n('buyIncome') + (joint ? n('buyJointIncome') : 0);
+  const age = n('buyAge');
+  if (!gross || !age) return null;
+  const net = gross * LOAN.NET_RATIO;
+  const dsr = net >= LOAN.DSR_SWITCH ? LOAN.DSR_HIGH : LOAN.DSR_LOW;
+  const maxInst = Math.max(0, net * dsr - n('buyCommit'));
+  const tenure = Math.min(LOAN.MAX_TENURE, LOAN.MAX_AGE - age);
+  const base = { tenure, dsr, maxInst: Math.round(maxInst), loan: 0, price: 0 };
+  if (tenure < 5 || !maxInst) return base;
+  const r = LOAN.RATE / 12, m = tenure * 12;
+  const loan = maxInst * (1 - Math.pow(1 + r, -m)) / r;
+  const margin = document.getElementById('buyLoans').value === '2' ? LOAN.MARGIN_3RD : LOAN.MARGIN;
+  const down10k = x => Math.floor(x / 10000) * 10000;
+  return { ...base, loan: down10k(loan), price: down10k(loan / margin) };
+}
+// estimate vs the purchase budget band picked at the top
+function budgetFit(est) {
+  const min = BUY_BUDGET_MIN[document.getElementById('buyBudget').value];
+  if (min == null || !est) return '';
+  if (est.price >= min) return 'ok';
+  if (est.price >= min * 0.8) return 'tight';
+  return 'low';
+}
+function updateLoan() {
+  const box = document.getElementById('loanEst');
+  const est = loanOn() ? loanEstimate() : null;
+  if (!SHOW_LOAN_ESTIMATE || !est) { box.classList.remove('visible'); return; }
+  const bm = currentLang === 'bm';
+  let html;
+  if (!est.price) {
+    html = bm
+      ? 'Berdasarkan maklumat ini, kelayakan loan mungkin terhad (komitmen tinggi atau tempoh loan pendek). Jangan risau, Hani akan bincang pilihan lain dengan anda, contohnya joint loan.'
+      : 'Based on these details, loan eligibility may be limited (high commitments or a short loan tenure). No worries, Hani will go through other options with you, such as a joint loan.';
+  } else {
+    html = bm
+      ? `<strong>Anggaran kasar:</strong> loan sekitar ${fmtRM(est.loan)}, iaitu rumah sehingga ~<strong>${fmtRM(est.price)}</strong> (ansuran maks ~${fmtRM(est.maxInst)}/bulan, ${est.tenure} tahun).`
+      : `<strong>Rough estimate:</strong> a loan of about ${fmtRM(est.loan)}, i.e. a property up to ~<strong>${fmtRM(est.price)}</strong> (max installment ~${fmtRM(est.maxInst)}/month, ${est.tenure} years).`;
+    const fit = budgetFit(est);
+    const FIT = bm
+      ? { ok: 'Dalam lingkungan budget anda 👍', tight: 'Agak ketat untuk budget anda. Hani boleh cadang cara tingkatkan kelayakan.', low: 'Budget anda mungkin melebihi anggaran ini. Hani akan bincang pilihan yang sesuai.' }
+      : { ok: 'Within your budget range 👍', tight: 'A bit tight for your budget. Hani can suggest ways to improve eligibility.', low: 'Your budget may be above this estimate. Hani will go through suitable options with you.' };
+    if (fit) html += `<br><span class="fit-${fit}">${FIT[fit]}</span>`;
+  }
+  const pct = Math.round(est.dsr * 100), rate = (LOAN.RATE * 100).toFixed(1);
+  html += `<span class="est-note">${bm
+    ? `Anggaran sahaja (DSR ${pct}%, kadar ${rate}%). Kelulusan sebenar ditentukan oleh bank.`
+    : `Estimate only (DSR ${pct}%, ${rate}% rate). Final approval is up to the bank.`}</span>`;
+  box.innerHTML = html;
+  box.classList.add('visible');
+}
+function applyLoan() {
+  const on = loanOn();
+  const pay = document.getElementById('buyPay').value;
+  document.getElementById('loanBlock').classList.toggle('visible', on);
+  document.querySelectorAll('[data-loan-req]').forEach(el => { el.required = on; });
+  const joint = on && document.getElementById('buyJoint').value === 'yes';
+  document.getElementById('buyJointIncomeGroup').style.display = joint ? '' : 'none';
+  document.getElementById('buyJointIncome').required = joint;
+  document.getElementById('buyApprovedGroup').style.display = on && pay === 'pre' ? '' : 'none';
+  updateLoan();
+}
+['buyPay', 'buyJoint', 'buyLoans', 'buyBudget'].forEach(id => document.getElementById(id).addEventListener('change', applyLoan));
+['buyIncome', 'buyJointIncome', 'buyAge', 'buyCommit'].forEach(id => document.getElementById(id).addEventListener('input', updateLoan));
+
+// Internal financing grade, shown in WhatsApp only as a neutral ref code (F1 hot / F2 warm / F3 cold)
+function loanGrade() {
+  const v = id => document.getElementById(id).value;
+  const pay = v('buyPay'), when = document.getElementById('buyTimeline').selectedIndex;
+  if (pay === 'cash') return 'F1';
+  const est = loanEstimate(), fit = budgetFit(est);
+  const credit = v('buyCredit'), emp = v('buyEmp'), yrs = v('buyYears'), down = v('buyDown');
+  if (credit === 'akpk' || fit === 'low' || (est && !est.price) || (down === 'none' && when === 4) || (pay === 'unsure' && when === 4)) return 'F3';
+  if (pay === 'pre') return 'F1';
+  // banks usually want 2 years' returns for self-employed, and confirmed (post-probation) staff
+  const stable = (emp === 'perm' && yrs !== 'lt1') || (emp === 'self' && yrs === '2plus');
+  if (stable && credit === 'clean' && down === 'ready' && fit === 'ok' && (when === 1 || when === 2)) return 'F1';
+  return 'F2';
 }
 document.querySelectorAll('input[name="choice"]').forEach(r => r.addEventListener('change', () => applyRole(true)));
 
@@ -1008,6 +1205,7 @@ function setLang(lang) {
     const ph = lang === 'bm' ? el.getAttribute('data-ph-bm') : el.getAttribute('data-ph-en');
     if (ph !== null) el.setAttribute('placeholder', ph);
   });
+  updateLoan(); // re-render the live estimate in the new language
 }
 
 // ---- Form submission ----
@@ -1108,22 +1306,48 @@ form.addEventListener('submit', (e) => {
     add(B.bed, sel('buyBeds'));
     add(B.tenure, sel('buyTenure'));
     add(B.when, sel('buyTimeline'));
+
+    const F = bm
+      ? { h: 'PEMBIAYAAN', pay: 'Cara bayar', approved: 'Loan diluluskan', emp: 'Pekerjaan', yrs: 'Tempoh kerja', age: 'Umur',
+          inc: 'Gaji kasar', joint: 'Joint', jinc: 'Gaji co-applicant', com: 'Komitmen bulanan', loans: 'Loan rumah sedia ada',
+          credit: 'CCRIS/CTOS', down: 'Duit muka 10%', est: 'Anggaran kelayakan', prop: 'rumah', yr: 'tahun' }
+      : { h: 'FINANCING', pay: 'Payment', approved: 'Approved loan', emp: 'Employment', yrs: 'Time in job', age: 'Age',
+          inc: 'Gross income', joint: 'Joint', jinc: 'Co-applicant income', com: 'Monthly commitments', loans: 'Existing housing loans',
+          credit: 'CCRIS/CTOS', down: '10% down payment', est: 'Est. eligibility', prop: 'property', yr: 'yrs' };
+    head(F.h);
+    add(F.pay, sel('buyPay'));
+    if (loanOn()) {
+      add(F.approved, rm(val('buyApproved')));
+      add(F.emp, sel('buyEmp'));
+      add(F.yrs, sel('buyYears'));
+      add(F.age, val('buyAge'));
+      add(F.inc, rm(val('buyIncome')));
+      add(F.joint, sel('buyJoint'));
+      if (val('buyJoint') === 'yes') add(F.jinc, rm(val('buyJointIncome')));
+      add(F.com, rm(val('buyCommit')));
+      add(F.loans, sel('buyLoans'));
+      add(F.credit, sel('buyCredit'));
+      add(F.down, sel('buyDown'));
+      const est = loanEstimate();
+      if (est && est.price) add(F.est, `loan ~${fmtRM(est.loan)} · ${F.prop} ~${fmtRM(est.price)} (DSR ${Math.round(est.dsr * 100)}%, ${est.tenure} ${F.yr})`);
+    }
+    const refs = [loanGrade()];
+
     if (lelongOn()) {
       const L = bm
-        ? { h: 'KESEDIAAN LELONG', cash: 'Tunai deposit', pay: 'Bayar baki', credit: 'CCRIS/CTOS', exp: 'Pengalaman',
+        ? { h: 'KESEDIAAN LELONG', cash: 'Tunai deposit', exp: 'Pengalaman',
             asis: 'As is where is', dl: 'Tempoh 90–120 hari', arr: 'Tunggakan/penghuni' }
-        : { h: 'LELONG READINESS', cash: 'Deposit cash', pay: 'Balance payment', credit: 'CCRIS/CTOS', exp: 'Experience',
+        : { h: 'LELONG READINESS', cash: 'Deposit cash', exp: 'Experience',
             asis: 'As is where is', dl: '90–120 day deadline', arr: 'Arrears/occupants' };
       head(L.h);
       add(L.cash, sel('lelCash'));
-      add(L.pay, sel('lelPay'));
-      add(L.credit, sel('lelCredit'));
       add(L.exp, sel('lelExp'));
       add(L.asis, sel('lelAsIs'));
       add(L.dl, sel('lelDeadline'));
       add(L.arr, sel('lelArrears'));
-      add('Ref', lelongGrade());
+      refs.push(lelongGrade());
     }
+    add('Ref', refs.join(' · '));
   } else {
     const O = bm
       ? { hi: 'Hi Hani, saya pemilik rumah dan nak list unit saya', o: 'PEMILIK', p: 'BUTIRAN UNIT', r: 'BUTIRAN SEWA', s: 'BUTIRAN JUALAN',
