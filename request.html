@@ -404,6 +404,10 @@
               <input data-req="prospect" type="radio" name="emp_status" id="empSelf" value="self">
               <label for="empSelf" data-bm="Bekerja sendiri" data-en="Self-employed">Self-employed</label>
             </div>
+            <div class="pill-option">
+              <input data-req="prospect" type="radio" name="emp_status" id="empStudent" value="student">
+              <label for="empStudent" data-bm="Pelajar" data-en="Student">Student</label>
+            </div>
           </div>
         </div>
         <!-- Employed only -->
@@ -420,7 +424,22 @@
           <label class="field-label"><span data-bm="Jenis Perniagaan" data-en="What Business?">What Business?</span><span class="req">*</span></label>
           <input class="field-input" type="text" id="empBusiness" data-ph-bm="Contoh: Kedai makan, jual online" data-ph-en="e.g. Restaurant, online business" placeholder="e.g. Restaurant, online business">
         </div>
-        <div class="field-group">
+        <!-- Student only -->
+        <div class="field-group emp-sub" id="empSchoolGroup" style="display:none">
+          <label class="field-label"><span data-bm="Universiti / Kolej" data-en="University / College">University / College</span><span class="req">*</span></label>
+          <input class="field-input" type="text" id="empSchool" data-ph-bm="Contoh: UiTM Shah Alam" data-ph-en="e.g. UiTM Shah Alam" placeholder="e.g. UiTM Shah Alam">
+        </div>
+        <div class="field-group emp-sub" id="empSponsorGroup" style="display:none">
+          <label class="field-label"><span data-bm="Sewa Dibayar Oleh" data-en="Rent Paid By">Rent Paid By</span><span class="req">*</span></label>
+          <select class="field-input" id="empSponsor">
+            <option value="" data-bm="— Pilih —" data-en="— Select —">— Select —</option>
+            <option value="self" data-bm="Sendiri" data-en="Myself">Myself</option>
+            <option value="parents" data-bm="Ibu bapa / penjaga" data-en="Parents / guardian">Parents / guardian</option>
+            <option value="scholarship" data-bm="Biasiswa / PTPTN" data-en="Scholarship / PTPTN">Scholarship / PTPTN</option>
+          </select>
+          <p class="field-hint" data-bm="Tuan rumah biasanya minta ibu bapa / penjaga sebagai penjamin untuk pelajar." data-en="Landlords usually ask for a parent / guardian as guarantor for students.">Landlords usually ask for a parent / guardian as guarantor for students.</p>
+        </div>
+        <div class="field-group" id="workLocationGroup">
           <label class="field-label"><span data-bm="Lokasi Tempat Kerja" data-en="Work Location">Work Location</span><span class="req">*</span></label>
           <input data-req="prospect" class="field-input" type="text" name="work_location" id="workLocation"
                  data-ph-bm="Contoh: KLCC, Seksyen 13 Shah Alam" data-ph-en="e.g. KLCC, Seksyen 13 Shah Alam" placeholder="e.g. KLCC, Seksyen 13 Shah Alam">
@@ -997,6 +1016,14 @@ function applyEmployment() {
   document.getElementById('empCompany').required = isProspect && v === 'employed';
   document.getElementById('empPosition').required = isProspect && v === 'employed';
   document.getElementById('empBusiness').required = isProspect && v === 'self';
+  // Student → ask university/college + who pays; campus replaces work location
+  const student = v === 'student';
+  document.getElementById('empSchoolGroup').style.display = student ? '' : 'none';
+  document.getElementById('empSponsorGroup').style.display = student ? '' : 'none';
+  document.getElementById('empSchool').required = isProspect && student;
+  document.getElementById('empSponsor').required = isProspect && student;
+  document.getElementById('workLocationGroup').style.display = student ? 'none' : '';
+  document.getElementById('workLocation').required = isProspect && !student;
 }
 document.querySelectorAll('input[name="emp_status"]').forEach(r => r.addEventListener('change', applyEmployment));
 
@@ -1189,11 +1216,11 @@ form.addEventListener('submit', (e) => {
     const T = bm
       ? { hi: 'Hi Hani, saya sedang mencari rumah sewa. Ni profile saya', p: 'PROFIL', u: 'UNIT PILIHAN', o: 'LAIN-LAIN',
           name: 'Nama', nat: 'Warganegara', from: 'Negara asal', pass: 'Jenis pas', passExp: 'Pas sah hingga', rel: 'Agama', mar: 'Status', occ: 'Penghuni', occAdults: 'dewasa', occKids: 'kanak-kanak',
-          job: 'Pekerjaan', employed: 'Makan gaji', selfEmp: 'Bekerja sendiri', company: 'Syarikat', position: 'Jawatan', biz: 'Perniagaan', spouse: 'Pekerjaan pasangan', work: 'Lokasi kerja', looking: 'Mencari', rent: 'Sewa', areas: 'Kawasan', budget: 'Budget',
+          job: 'Pekerjaan', employed: 'Makan gaji', selfEmp: 'Bekerja sendiri', student: 'Pelajar', school: 'Universiti/Kolej', sponsor: 'Sewa dibayar oleh', company: 'Syarikat', position: 'Jawatan', biz: 'Perniagaan', spouse: 'Pekerjaan pasangan', work: 'Lokasi kerja', looking: 'Mencari', rent: 'Sewa', areas: 'Kawasan', budget: 'Budget',
           type: 'Jenis', furn: 'Perabot', bed: 'Bilik tidur', park: 'Parkir', movein: 'Tarikh masuk', ten: 'Tempoh sewa', pets: 'Haiwan', dep: 'Deposit sedia' }
       : { hi: 'Hi Hani, I\'m looking for a place to rent. Here\'s my profile', p: 'PROFILE', u: 'PREFERRED UNIT', o: 'OTHERS',
           name: 'Name', nat: 'Nationality', from: 'Country', pass: 'Pass type', passExp: 'Pass valid until', rel: 'Religion', mar: 'Marital status', occ: 'Occupants', occAdults: 'adults', occKids: 'kids',
-          job: 'Occupation', employed: 'Employed', selfEmp: 'Self-employed', company: 'Company', position: 'Position', biz: 'Business', spouse: 'Spouse\'s occupation', work: 'Work location', looking: 'Looking to', rent: 'Rent', areas: 'Area(s)', budget: 'Budget',
+          job: 'Occupation', employed: 'Employed', selfEmp: 'Self-employed', student: 'Student', school: 'University/College', sponsor: 'Rent paid by', company: 'Company', position: 'Position', biz: 'Business', spouse: 'Spouse\'s occupation', work: 'Work location', looking: 'Looking to', rent: 'Rent', areas: 'Area(s)', budget: 'Budget',
           type: 'Type', furn: 'Furnishing', bed: 'Bedrooms', park: 'Parking', movein: 'Move-in date', ten: 'Tenancy period', pets: 'Pets', dep: 'Deposit ready' };
     lines.push(T.hi);
     head(T.p);
@@ -1216,8 +1243,12 @@ form.addEventListener('submit', (e) => {
     } else if (emp === 'self') {
       add(T.job, T.selfEmp);
       add(T.biz, val('empBusiness'));
+    } else if (emp === 'student') {
+      add(T.job, T.student);
+      add(T.school, val('empSchool'));
+      add(T.sponsor, sel('empSponsor'));
     }
-    add(T.work, val('workLocation'));
+    if (emp !== 'student') add(T.work, val('workLocation'));
     if (isMarried()) add(T.spouse, val('spouseOccupation'));
     head(T.u);
     add(T.looking, T.rent);
