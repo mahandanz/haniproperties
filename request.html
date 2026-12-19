@@ -421,13 +421,15 @@
           <input class="field-input" type="text" id="empBusiness" data-ph-bm="Contoh: Kedai makan, jual online" data-ph-en="e.g. Restaurant, online business" placeholder="e.g. Restaurant, online business">
         </div>
         <div class="field-group">
-          <label class="field-label" data-bm="Pekerjaan Pasangan (jika berkahwin)" data-en="Spouse's Occupation (if married)">Spouse's Occupation (if married)</label>
-          <input class="field-input" type="text" id="spouseOccupation">
-        </div>
-        <div class="field-group">
           <label class="field-label"><span data-bm="Lokasi Tempat Kerja" data-en="Work Location">Work Location</span><span class="req">*</span></label>
           <input data-req="prospect" class="field-input" type="text" name="work_location" id="workLocation"
                  data-ph-bm="Contoh: KLCC, Seksyen 13 Shah Alam" data-ph-en="e.g. KLCC, Seksyen 13 Shah Alam" placeholder="e.g. KLCC, Seksyen 13 Shah Alam">
+        </div>
+        <!-- Married only -->
+        <div class="field-group" id="spouseGroup" style="display:none">
+          <label class="field-label" data-bm="Pekerjaan Pasangan" data-en="Spouse's Occupation">Spouse's Occupation</label>
+          <input class="field-input" type="text" id="spouseOccupation"
+                 data-ph-bm="Contoh: Guru, Jururawat" data-ph-en="e.g. Teacher, Nurse" placeholder="e.g. Teacher, Nurse">
         </div>
 
         <p class="block-title" data-bm="Spesifikasi Unit Pilihan" data-en="Preferred Unit Specs">Preferred Unit Specs</p>
@@ -967,6 +969,7 @@ function applyRole(fromClick) {
 
   applyNationality();
   applyEmployment();
+  applyMarital();
   applyLelong();
   applyDown();
 
@@ -996,6 +999,14 @@ function applyEmployment() {
   document.getElementById('empBusiness').required = isProspect && v === 'self';
 }
 document.querySelectorAll('input[name="emp_status"]').forEach(r => r.addEventListener('change', applyEmployment));
+
+// ---- Marital status: Married → ask spouse's occupation ----
+// (option 2 = Married; checked by index because the option text changes with the language)
+function isMarried() { return document.getElementById('marital').selectedIndex === 2; }
+function applyMarital() {
+  document.getElementById('spouseGroup').style.display = isMarried() ? '' : 'none';
+}
+document.getElementById('marital').addEventListener('change', applyMarital);
 
 // ---- Lelong screening: show when buyer picks "lelong only" or "lelong & subsale" ----
 function lelongOn() {
@@ -1206,8 +1217,8 @@ form.addEventListener('submit', (e) => {
       add(T.job, T.selfEmp);
       add(T.biz, val('empBusiness'));
     }
-    add(T.spouse, val('spouseOccupation'));
     add(T.work, val('workLocation'));
+    if (isMarried()) add(T.spouse, val('spouseOccupation'));
     head(T.u);
     add(T.looking, T.rent);
     add(T.areas, val('areasOfInterest'));
